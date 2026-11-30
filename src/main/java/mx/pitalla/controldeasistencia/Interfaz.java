@@ -406,6 +406,11 @@ public class Interfaz extends javax.swing.JFrame {
         jMenuBar1.add(jMenu8);
 
         jMenu9.setText("Carreras");
+        jMenu9.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                jMenu9MouseClicked(evt);
+            }
+        });
         jMenuBar1.add(jMenu9);
 
         setJMenuBar(jMenuBar1);
@@ -472,6 +477,12 @@ public class Interfaz extends javax.swing.JFrame {
         }
         
     }//GEN-LAST:event_JMCerrarSesionActionPerformed
+
+    private void jMenu9MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_jMenu9MouseClicked
+        CarrerasJD ventana = new CarrerasJD(this, true);
+        ventana.setVisible(true);
+        
+    }//GEN-LAST:event_jMenu9MouseClicked
 
     /**
      * @param args the command line arguments
