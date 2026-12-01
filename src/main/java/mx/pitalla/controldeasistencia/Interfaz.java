@@ -1,7 +1,10 @@
 package mx.pitalla.controldeasistencia;
 
+import java.util.List;
 import javax.swing.JOptionPane;
 import static javax.swing.JOptionPane.YES_NO_OPTION;
+import mx.pitalla.controldeasistencia.entities.Carrera;
+import mx.pitalla.controldeasistencia.models.CarreraModel;
 
 
 /**
@@ -19,6 +22,10 @@ public class Interfaz extends javax.swing.JFrame {
         LoginJD ventanaLogin = new LoginJD(this, true);
         ventanaLogin.setVisible(true);
         initComponents();
+        
+        CarreraModel carreraModel = new CarreraModel();
+        List<Carrera> carreras = carreraModel.listar();
+        System.out.println(carreras);
     }
 
     /**
