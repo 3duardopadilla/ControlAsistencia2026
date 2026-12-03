@@ -4,6 +4,8 @@
  */
 package mx.pitalla.controldeasistencia;
 
+import mx.pitalla.controldeasistencia.controllers.CarreraController;
+
 /**
  *
  * @author alumnog
@@ -18,6 +20,9 @@ public class CarrerasJD extends javax.swing.JDialog {
     public CarrerasJD(java.awt.Frame parent, boolean modal) {
         super(parent, modal);
         initComponents();
+        
+        CarreraController carrerasController = new CarreraController();
+        carrerasController.llenarTabla(tblCarreras);
     }
 
     /**

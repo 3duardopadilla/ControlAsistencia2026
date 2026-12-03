@@ -3,6 +3,7 @@ package mx.pitalla.controldeasistencia;
 import java.util.List;
 import javax.swing.JOptionPane;
 import static javax.swing.JOptionPane.YES_NO_OPTION;
+import mx.pitalla.controldeasistencia.controllers.CarreraController;
 import mx.pitalla.controldeasistencia.entities.Carrera;
 import mx.pitalla.controldeasistencia.models.CarreraModel;
 
@@ -21,7 +22,11 @@ public class Interfaz extends javax.swing.JFrame {
     public Interfaz() {
         LoginJD ventanaLogin = new LoginJD(this, true);
         ventanaLogin.setVisible(true);
+        
         initComponents();
+        
+        CarreraController carrerasController = new CarreraController();
+        carrerasController.llenarTabla(tblClases);
         
         CarreraModel carreraModel = new CarreraModel();
         List<Carrera> carreras = carreraModel.listar();
@@ -53,7 +58,7 @@ public class Interfaz extends javax.swing.JFrame {
         jLabel5 = new javax.swing.JLabel();
         jPanel4 = new javax.swing.JPanel();
         jScrollPane1 = new javax.swing.JScrollPane();
-        tblAlumnos = new javax.swing.JTable();
+        tblClases = new javax.swing.JTable();
         jPanel5 = new javax.swing.JPanel();
         jLabel2 = new javax.swing.JLabel();
         jLabel3 = new javax.swing.JLabel();
@@ -92,7 +97,7 @@ public class Interfaz extends javax.swing.JFrame {
         jPanel1.setBackground(new java.awt.Color(255, 255, 255));
 
         jPanel2.setBackground(new java.awt.Color(21, 92, 197));
-        jPanel2.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Segoe UI", 0, 12), new java.awt.Color(255, 255, 255))); // NOI18N
+        jPanel2.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Segoe UI", 0, 15), new java.awt.Color(255, 255, 255))); // NOI18N
 
         jLabel6.setText("jLabel6");
 
@@ -183,7 +188,7 @@ public class Interfaz extends javax.swing.JFrame {
                 .addContainerGap())
         );
 
-        tblAlumnos.setModel(new javax.swing.table.DefaultTableModel(
+        tblClases.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
                 {null, null, null, null, null, null},
                 {null, null, null, null, null, null},
@@ -195,7 +200,7 @@ public class Interfaz extends javax.swing.JFrame {
                 "N° clase", "Nombre de clase", "Fecha", "Hora inicio", "Hora fin", "Aula"
             }
         ));
-        jScrollPane1.setViewportView(tblAlumnos);
+        jScrollPane1.setViewportView(tblClases);
 
         jPanel5.setBackground(new java.awt.Color(204, 204, 204));
 
@@ -557,6 +562,6 @@ public class Interfaz extends javax.swing.JFrame {
     private javax.swing.JPanel jPanel5;
     private javax.swing.JPanel jPanel6;
     private javax.swing.JScrollPane jScrollPane1;
-    private javax.swing.JTable tblAlumnos;
+    private javax.swing.JTable tblClases;
     // End of variables declaration//GEN-END:variables
 }
