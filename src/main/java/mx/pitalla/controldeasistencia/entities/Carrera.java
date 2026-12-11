@@ -66,7 +66,7 @@ public class Carrera {
     
     @Override
     public String toString() {
-        return "Carrera{" + "id=" + id + ", nombre=" + nombre + ", campus=" + campus + ", telefono=" + telefono + '}';
+        return nombre;
     }
     
     
