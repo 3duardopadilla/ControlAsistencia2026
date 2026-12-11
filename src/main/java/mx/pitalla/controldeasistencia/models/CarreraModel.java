@@ -32,7 +32,7 @@ public class CarreraModel {
 }
     //creamos un nuevo registro de carrera
     public boolean insertar(Carrera carrera){
-        String sql = "INSERT INTO carreras(nombre, campus, telefono) valuse(?,?,?)";
+        String sql = "INSERT INTO carreras(nombre, campus, telefono) VALUES(?,?,?)";
         
         try( Connection con = ConexionDB.getConnection()){
             int filas = runner.update(con,sql, carrera.getNombre(), carrera.getCampus(), carrera.getTelefono());

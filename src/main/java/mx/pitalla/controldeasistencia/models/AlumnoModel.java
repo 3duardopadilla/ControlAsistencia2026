@@ -105,7 +105,7 @@ public class AlumnoModel {
 
         try (Connection con = ConexionDB.getConnection()) {
             int filas = runner.update(con,sql, alumno.getCarrera().getId(), alumno.getItson_id(), alumno.getNombre(), alumno.getFecha_nacimiento(),
-                    alumno.getTelefono(), alumno.getCorreo(), alumno.getSemestre(), alumno.getAdeudo(), alumno.isBecado(), alumno.getPassword());
+                    alumno.getTelefono(), alumno.getCorreo(), alumno.getSemestre(), alumno.getAdeudo(), alumno.isBecado(), alumno.getPassword(), alumno.getId());
             return filas >0;
 
         } catch (SQLException e) {
