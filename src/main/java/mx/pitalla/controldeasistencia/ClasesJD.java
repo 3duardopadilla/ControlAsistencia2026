@@ -33,8 +33,8 @@ public class ClasesJD extends javax.swing.JDialog {
         jPanel2 = new javax.swing.JPanel();
         jLabel7 = new javax.swing.JLabel();
         jLabel8 = new javax.swing.JLabel();
-        btnEditar = new javax.swing.JButton();
-        btnEliminar = new javax.swing.JButton();
+        btnEditarClases = new javax.swing.JButton();
+        btnEliminarClases = new javax.swing.JButton();
         jLabel6 = new javax.swing.JLabel();
         jPanel3 = new javax.swing.JPanel();
         jLabel5 = new javax.swing.JLabel();
@@ -55,9 +55,9 @@ public class ClasesJD extends javax.swing.JDialog {
         txtCiclo = new javax.swing.JTextField();
         cmbModalidad = new javax.swing.JComboBox<>();
         txtCosto = new javax.swing.JTextField();
-        btnActualizar = new javax.swing.JButton();
-        btnActualizar1 = new javax.swing.JButton();
-        btnActualizar2 = new javax.swing.JButton();
+        btnActualizarClases = new javax.swing.JButton();
+        btnCancelarClases = new javax.swing.JButton();
+        btnGuardarClases = new javax.swing.JButton();
         jScrollPane1 = new javax.swing.JScrollPane();
         jTable1 = new javax.swing.JTable();
 
@@ -80,19 +80,19 @@ public class ClasesJD extends javax.swing.JDialog {
         jLabel8.setForeground(new java.awt.Color(255, 255, 255));
         jLabel8.setText("Instituto Tecnologico de Sonora");
 
-        btnEditar.setBackground(new java.awt.Color(255, 226, 38));
-        btnEditar.setFont(new java.awt.Font("ITF Devanagari Marathi", 1, 14)); // NOI18N
-        btnEditar.setForeground(new java.awt.Color(33, 33, 126));
-        btnEditar.setText("Editar");
-        btnEditar.setBorderPainted(false);
-        btnEditar.addActionListener(this::btnEditarActionPerformed);
+        btnEditarClases.setBackground(new java.awt.Color(255, 226, 38));
+        btnEditarClases.setFont(new java.awt.Font("ITF Devanagari Marathi", 1, 14)); // NOI18N
+        btnEditarClases.setForeground(new java.awt.Color(33, 33, 126));
+        btnEditarClases.setText("Editar");
+        btnEditarClases.setBorderPainted(false);
+        btnEditarClases.addActionListener(this::btnEditarClasesActionPerformed);
 
-        btnEliminar.setBackground(new java.awt.Color(197, 77, 77));
-        btnEliminar.setFont(new java.awt.Font("ITF Devanagari Marathi", 1, 14)); // NOI18N
-        btnEliminar.setForeground(new java.awt.Color(33, 33, 126));
-        btnEliminar.setText("Eliminar");
-        btnEliminar.setBorderPainted(false);
-        btnEliminar.addActionListener(this::btnEliminarActionPerformed);
+        btnEliminarClases.setBackground(new java.awt.Color(197, 77, 77));
+        btnEliminarClases.setFont(new java.awt.Font("ITF Devanagari Marathi", 1, 14)); // NOI18N
+        btnEliminarClases.setForeground(new java.awt.Color(33, 33, 126));
+        btnEliminarClases.setText("Eliminar");
+        btnEliminarClases.setBorderPainted(false);
+        btnEliminarClases.addActionListener(this::btnEliminarClasesActionPerformed);
 
         jLabel6.setText("jLabel6");
 
@@ -113,9 +113,9 @@ public class ClasesJD extends javax.swing.JDialog {
                 .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
             .addGroup(jPanel2Layout.createSequentialGroup()
                 .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                .addComponent(btnEditar, javax.swing.GroupLayout.PREFERRED_SIZE, 120, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(btnEditarClases, javax.swing.GroupLayout.PREFERRED_SIZE, 120, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(18, 18, 18)
-                .addComponent(btnEliminar, javax.swing.GroupLayout.PREFERRED_SIZE, 116, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(btnEliminarClases, javax.swing.GroupLayout.PREFERRED_SIZE, 116, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(40, 40, 40))
         );
         jPanel2Layout.setVerticalGroup(
@@ -134,8 +134,8 @@ public class ClasesJD extends javax.swing.JDialog {
                         .addComponent(jLabel6, javax.swing.GroupLayout.PREFERRED_SIZE, 95, javax.swing.GroupLayout.PREFERRED_SIZE)))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                 .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(btnEditar)
-                    .addComponent(btnEliminar))
+                    .addComponent(btnEditarClases)
+                    .addComponent(btnEliminarClases))
                 .addGap(47, 47, 47))
         );
 
@@ -204,35 +204,32 @@ public class ClasesJD extends javax.swing.JDialog {
         jLabel13.setForeground(new java.awt.Color(0, 0, 51));
         jLabel13.setText("Costo");
 
-        cmbMateria.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
-
-        cmbMaestro.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
         cmbMaestro.addActionListener(this::cmbMaestroActionPerformed);
 
         txtDias.addActionListener(this::txtDiasActionPerformed);
 
-        cmbModalidad.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
+        cmbModalidad.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Presencial", "Virtual" }));
 
-        btnActualizar.setBackground(new java.awt.Color(0, 0, 102));
-        btnActualizar.setFont(new java.awt.Font("Helvetica Neue", 1, 18)); // NOI18N
-        btnActualizar.setForeground(new java.awt.Color(255, 255, 255));
-        btnActualizar.setText("Actualizar");
-        btnActualizar.setBorder(new javax.swing.border.SoftBevelBorder(javax.swing.border.BevelBorder.RAISED));
-        btnActualizar.addActionListener(this::btnActualizarActionPerformed);
+        btnActualizarClases.setBackground(new java.awt.Color(0, 0, 102));
+        btnActualizarClases.setFont(new java.awt.Font("Helvetica Neue", 1, 18)); // NOI18N
+        btnActualizarClases.setForeground(new java.awt.Color(255, 255, 255));
+        btnActualizarClases.setText("Actualizar");
+        btnActualizarClases.setBorder(new javax.swing.border.SoftBevelBorder(javax.swing.border.BevelBorder.RAISED));
+        btnActualizarClases.addActionListener(this::btnActualizarClasesActionPerformed);
 
-        btnActualizar1.setBackground(new java.awt.Color(51, 153, 255));
-        btnActualizar1.setFont(new java.awt.Font("Helvetica Neue", 1, 18)); // NOI18N
-        btnActualizar1.setForeground(new java.awt.Color(255, 255, 255));
-        btnActualizar1.setText("Cancelar");
-        btnActualizar1.setBorder(new javax.swing.border.SoftBevelBorder(javax.swing.border.BevelBorder.RAISED));
-        btnActualizar1.addActionListener(this::btnActualizar1ActionPerformed);
+        btnCancelarClases.setBackground(new java.awt.Color(51, 153, 255));
+        btnCancelarClases.setFont(new java.awt.Font("Helvetica Neue", 1, 18)); // NOI18N
+        btnCancelarClases.setForeground(new java.awt.Color(255, 255, 255));
+        btnCancelarClases.setText("Cancelar");
+        btnCancelarClases.setBorder(new javax.swing.border.SoftBevelBorder(javax.swing.border.BevelBorder.RAISED));
+        btnCancelarClases.addActionListener(this::btnCancelarClasesActionPerformed);
 
-        btnActualizar2.setBackground(new java.awt.Color(0, 102, 0));
-        btnActualizar2.setFont(new java.awt.Font("Helvetica Neue", 1, 18)); // NOI18N
-        btnActualizar2.setForeground(new java.awt.Color(255, 255, 255));
-        btnActualizar2.setText("Guardar");
-        btnActualizar2.setBorder(new javax.swing.border.SoftBevelBorder(javax.swing.border.BevelBorder.RAISED));
-        btnActualizar2.addActionListener(this::btnActualizar2ActionPerformed);
+        btnGuardarClases.setBackground(new java.awt.Color(0, 102, 0));
+        btnGuardarClases.setFont(new java.awt.Font("Helvetica Neue", 1, 18)); // NOI18N
+        btnGuardarClases.setForeground(new java.awt.Color(255, 255, 255));
+        btnGuardarClases.setText("Guardar");
+        btnGuardarClases.setBorder(new javax.swing.border.SoftBevelBorder(javax.swing.border.BevelBorder.RAISED));
+        btnGuardarClases.addActionListener(this::btnGuardarClasesActionPerformed);
 
         jTable1.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
@@ -254,9 +251,9 @@ public class ClasesJD extends javax.swing.JDialog {
             .addComponent(jPanel2, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
             .addComponent(jPanel3, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
             .addGroup(layout.createSequentialGroup()
+                .addGap(20, 20, 20)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addGroup(layout.createSequentialGroup()
-                        .addGap(22, 22, 22)
                         .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                             .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
                                 .addComponent(cmbModalidad, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
@@ -265,33 +262,33 @@ public class ClasesJD extends javax.swing.JDialog {
                                 .addComponent(jLabel3)
                                 .addComponent(jLabel1)
                                 .addComponent(jLabel2)
-                                .addComponent(txtHorario, javax.swing.GroupLayout.DEFAULT_SIZE, 124, Short.MAX_VALUE)
-                                .addComponent(txtDias, javax.swing.GroupLayout.DEFAULT_SIZE, 124, Short.MAX_VALUE))
-                            .addComponent(btnActualizar, javax.swing.GroupLayout.PREFERRED_SIZE, 123, javax.swing.GroupLayout.PREFERRED_SIZE))
+                                .addComponent(txtHorario)
+                                .addComponent(txtDias, javax.swing.GroupLayout.PREFERRED_SIZE, 124, javax.swing.GroupLayout.PREFERRED_SIZE))
+                            .addComponent(btnActualizarClases, javax.swing.GroupLayout.PREFERRED_SIZE, 123, javax.swing.GroupLayout.PREFERRED_SIZE))
                         .addGap(22, 22, 22)
                         .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addComponent(btnActualizar1, javax.swing.GroupLayout.PREFERRED_SIZE, 123, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(btnCancelarClases, javax.swing.GroupLayout.PREFERRED_SIZE, 123, javax.swing.GroupLayout.PREFERRED_SIZE)
                             .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                                .addComponent(txtCiclo, javax.swing.GroupLayout.DEFAULT_SIZE, 124, Short.MAX_VALUE)
+                                .addComponent(txtCiclo)
                                 .addComponent(txtAula)
                                 .addComponent(jLabel4)
                                 .addComponent(jLabel13)
                                 .addComponent(jLabel11)
                                 .addComponent(cmbMaestro, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                                 .addComponent(cmbMateria, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                                .addComponent(txtCosto))))
+                                .addComponent(txtCosto, javax.swing.GroupLayout.PREFERRED_SIZE, 124, javax.swing.GroupLayout.PREFERRED_SIZE))))
                     .addGroup(layout.createSequentialGroup()
-                        .addGap(90, 90, 90)
-                        .addComponent(btnActualizar2, javax.swing.GroupLayout.PREFERRED_SIZE, 123, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                        .addGap(68, 68, 68)
+                        .addComponent(btnGuardarClases, javax.swing.GroupLayout.PREFERRED_SIZE, 123, javax.swing.GroupLayout.PREFERRED_SIZE)))
                 .addGap(18, 18, 18)
                 .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 717, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(17, Short.MAX_VALUE))
+                .addContainerGap(19, Short.MAX_VALUE))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
-                .addComponent(jPanel2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(jPanel2, javax.swing.GroupLayout.PREFERRED_SIZE, 150, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addComponent(jPanel3, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(18, 18, 18)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -304,7 +301,7 @@ public class ClasesJD extends javax.swing.JDialog {
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                         .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
                             .addComponent(jLabel2)
-                            .addComponent(cmbMaestro, javax.swing.GroupLayout.DEFAULT_SIZE, 31, Short.MAX_VALUE))
+                            .addComponent(cmbMaestro, javax.swing.GroupLayout.PREFERRED_SIZE, 31, javax.swing.GroupLayout.PREFERRED_SIZE))
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                         .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                             .addComponent(jLabel3)
@@ -327,47 +324,46 @@ public class ClasesJD extends javax.swing.JDialog {
                             .addComponent(jLabel13))
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                         .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                            .addComponent(txtCosto, javax.swing.GroupLayout.DEFAULT_SIZE, 34, Short.MAX_VALUE)
-                            .addComponent(cmbModalidad))
+                            .addComponent(txtCosto)
+                            .addComponent(cmbModalidad, javax.swing.GroupLayout.PREFERRED_SIZE, 34, javax.swing.GroupLayout.PREFERRED_SIZE))
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                         .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                            .addComponent(btnActualizar, javax.swing.GroupLayout.PREFERRED_SIZE, 45, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(btnActualizar1, javax.swing.GroupLayout.PREFERRED_SIZE, 45, javax.swing.GroupLayout.PREFERRED_SIZE))
+                            .addComponent(btnActualizarClases, javax.swing.GroupLayout.PREFERRED_SIZE, 45, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(btnCancelarClases, javax.swing.GroupLayout.PREFERRED_SIZE, 45, javax.swing.GroupLayout.PREFERRED_SIZE))
                         .addGap(18, 18, 18)
-                        .addComponent(btnActualizar2, javax.swing.GroupLayout.PREFERRED_SIZE, 45, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addGap(88, 88, 88))
-                    .addGroup(layout.createSequentialGroup()
-                        .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))))
+                        .addComponent(btnGuardarClases, javax.swing.GroupLayout.PREFERRED_SIZE, 45, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(20, 20, 20))
+                    .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(94, 94, 94))
         );
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
 
-    private void btnEditarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEditarActionPerformed
+    private void btnEditarClasesActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEditarClasesActionPerformed
       
         
-    }//GEN-LAST:event_btnEditarActionPerformed
+    }//GEN-LAST:event_btnEditarClasesActionPerformed
 
-    private void btnEliminarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEliminarActionPerformed
+    private void btnEliminarClasesActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEliminarClasesActionPerformed
     
-    }//GEN-LAST:event_btnEliminarActionPerformed
+    }//GEN-LAST:event_btnEliminarClasesActionPerformed
 
     private void cmbMaestroActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cmbMaestroActionPerformed
         // TODO add your handling code here:
     }//GEN-LAST:event_cmbMaestroActionPerformed
 
-    private void btnActualizarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnActualizarActionPerformed
+    private void btnActualizarClasesActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnActualizarClasesActionPerformed
        
-    }//GEN-LAST:event_btnActualizarActionPerformed
+    }//GEN-LAST:event_btnActualizarClasesActionPerformed
 
-    private void btnActualizar1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnActualizar1ActionPerformed
+    private void btnCancelarClasesActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCancelarClasesActionPerformed
         // TODO add your handling code here:
-    }//GEN-LAST:event_btnActualizar1ActionPerformed
+    }//GEN-LAST:event_btnCancelarClasesActionPerformed
 
-    private void btnActualizar2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnActualizar2ActionPerformed
+    private void btnGuardarClasesActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnGuardarClasesActionPerformed
         // TODO add your handling code here:
-    }//GEN-LAST:event_btnActualizar2ActionPerformed
+    }//GEN-LAST:event_btnGuardarClasesActionPerformed
 
     private void txtDiasActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtDiasActionPerformed
         // TODO add your handling code here:
@@ -411,11 +407,11 @@ public class ClasesJD extends javax.swing.JDialog {
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
-    private javax.swing.JButton btnActualizar;
-    private javax.swing.JButton btnActualizar1;
-    private javax.swing.JButton btnActualizar2;
-    private javax.swing.JButton btnEditar;
-    private javax.swing.JButton btnEliminar;
+    private javax.swing.JButton btnActualizarClases;
+    private javax.swing.JButton btnCancelarClases;
+    private javax.swing.JButton btnEditarClases;
+    private javax.swing.JButton btnEliminarClases;
+    private javax.swing.JButton btnGuardarClases;
     private javax.swing.JComboBox<String> cmbMaestro;
     private javax.swing.JComboBox<String> cmbMateria;
     private javax.swing.JComboBox<String> cmbModalidad;

@@ -5,6 +5,8 @@ import static javax.swing.JOptionPane.YES_NO_OPTION;
 import mx.pitalla.controldeasistencia.controllers.AsistenciaController;
 import mx.pitalla.controldeasistencia.entities.Maestro;
 import mx.pitalla.controldeasistencia.controllers.ClaseController;
+import mx.pitalla.controldeasistencia.controllers.ClasesController;
+import mx.pitalla.controldeasistencia.entities.Maestro;
 
 /**
  *
@@ -466,6 +468,11 @@ public class Interfaz extends javax.swing.JFrame {
         jMenuBar1.add(jMenu6);
 
         jMenu8.setText("Clases");
+        jMenu8.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                jMenu8MouseClicked(evt);
+            }
+        });
         jMenuBar1.add(jMenu8);
 
         jMenu9.setText("Carreras");
@@ -565,6 +572,7 @@ public class Interfaz extends javax.swing.JFrame {
         ventana.setVisible(true);
     }//GEN-LAST:event_jMenu2MouseClicked
 
+
     private void jMaestroMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_jMaestroMouseClicked
         MaestrosJD dialog = new MaestrosJD(this, true);
         dialog.setLocationRelativeTo(this);
@@ -578,6 +586,16 @@ public class Interfaz extends javax.swing.JFrame {
     private void btnCerrarSesionActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCerrarSesionActionPerformed
         JMCerrarSesionActionPerformed(evt);
     }//GEN-LAST:event_btnCerrarSesionActionPerformed
+
+    private void jMenu8MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_jMenu8MouseClicked
+        // TODO add your handling code here:
+        ClasesJD ventana = new ClasesJD(this, true);
+        ventana.setVisible(true);
+
+        ClasesController cc = new ClasesController();
+        cc.llenarTablaPrincipal(tblClases, cc.listar());
+    }//GEN-LAST:event_jMenu8MouseClicked
+
 
     /**
      * @param args the command line arguments

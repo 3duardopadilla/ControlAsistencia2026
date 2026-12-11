@@ -100,7 +100,7 @@ public class Maestro {
 
     @Override
     public String toString() {
-        return "Maestro{" + "id=" + id + ", carrera=" + carrera + ", itson_id=" + itson_id + ", nombre=" + nombre + ", correo=" + correo + ", telefono=" + telefono + ", rfc=" + rfc + ", password=" + password + '}';
+    return this.nombre;
     }
     
     
