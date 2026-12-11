@@ -76,4 +76,8 @@ public class MaestrosController {
     public List<Maestro> listar() {
         return maestroModel.listar();
     }
+    
+    public Maestro login(String itsonId, String password) {
+    return maestroModel.login(itsonId, password);
+    }
 }

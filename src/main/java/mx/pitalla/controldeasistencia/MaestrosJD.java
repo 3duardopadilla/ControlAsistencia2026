@@ -513,33 +513,37 @@ private static final java.util.logging.Logger logger = java.util.logging.Logger.
 
     private void btnGuardarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnGuardarActionPerformed
         Carrera carrera = (Carrera) cmCarrera.getSelectedItem();
-        if (carrera == null) {
-            JOptionPane.showMessageDialog(this, "Selecciona una carrera");
+        String itsonId = tfItsonId.getText().trim();
+        String nombre = tfNombre.getText().trim();
+        String correo = tfCorreo.getText().trim();
+        String telefono = tfTelefono.getText().trim();
+        String rfc = tfRFC.getText().trim();
+        String password = tfPassword.getText();
+
+        if (carrera == null || itsonId.isEmpty() || nombre.isEmpty() || 
+            correo.isEmpty() || telefono.isEmpty() || rfc.isEmpty() || password.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Todos los campos son obligatorios.");
             return;
         }
 
-        if (tfItsonId.getText().trim().isEmpty() || tfNombre.getText().trim().isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Completa al menos el ITSON ID y el Nombre");
+        if (itsonId.length() > 12) {
+            JOptionPane.showMessageDialog(this, "El ITSON ID no puede tener más de 12 caracteres.");
             return;
         }
 
-        Maestro maestro = new Maestro(
-            0,
-            carrera,
-            tfItsonId.getText().trim(),
-            tfNombre.getText().trim(),
-            tfCorreo.getText().trim(),
-            tfTelefono.getText().trim(),
-            tfRFC.getText().trim(),
-            tfPassword.getText()
-        );
+        if (rfc.length() > 25 || telefono.length() > 25) {
+            JOptionPane.showMessageDialog(this, "El RFC y el teléfono no pueden exceder 25 caracteres.");
+            return;
+        }
+
+        Maestro maestro = new Maestro(0, carrera, itsonId, nombre, correo, telefono, rfc, password);
 
         if (maestrosController.insertar(maestro)) {
             JOptionPane.showMessageDialog(this, "Maestro guardado exitosamente");
             maestrosController.llenarTabla(tblAlumnos);
             reiniciar();
         } else {
-            JOptionPane.showMessageDialog(this, "No se pudo guardar el maestro");
+            JOptionPane.showMessageDialog(this, "No se pudo guardar el maestro (verifica que el ITSON ID o correo no estén repetidos).");
         }
     }//GEN-LAST:event_btnGuardarActionPerformed
 
