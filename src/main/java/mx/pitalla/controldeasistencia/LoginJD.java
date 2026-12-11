@@ -4,11 +4,22 @@
  */
 package mx.pitalla.controldeasistencia;
 
+import javax.swing.JOptionPane;
+import mx.pitalla.controldeasistencia.controllers.MaestrosController;
+import mx.pitalla.controldeasistencia.entities.Maestro;
+
 /**
  *
  * @author eduardopadilla
  */
 public class LoginJD extends javax.swing.JDialog {
+    
+    private final MaestrosController maestrosController = new MaestrosController();
+    private Maestro maestroLogueado = null;
+
+    public Maestro getMaestroLogueado() {
+    return maestroLogueado;
+    }
     
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(LoginJD.class.getName());
 
@@ -34,17 +45,16 @@ public class LoginJD extends javax.swing.JDialog {
         jLabel3 = new javax.swing.JLabel();
         jLabel10 = new javax.swing.JLabel();
         jLabel9 = new javax.swing.JLabel();
-        jTextField1 = new javax.swing.JTextField();
-        btnEnviarCorreo = new javax.swing.JButton();
+        tfId = new javax.swing.JTextField();
+        btnIniciarSesion = new javax.swing.JButton();
         jLabel11 = new javax.swing.JLabel();
-        jPasswordField1 = new javax.swing.JPasswordField();
+        tfPassword = new javax.swing.JPasswordField();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
 
         jPanel2.setBackground(new java.awt.Color(21, 92, 197));
-        jPanel2.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Helvetica Neue", 0, 13), new java.awt.Color(255, 255, 255))); // NOI18N
+        jPanel2.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Segoe UI", 0, 12), new java.awt.Color(255, 255, 255))); // NOI18N
 
-        jLabel6.setIcon(new javax.swing.ImageIcon("/Users/eduardopadilla/NetBeansProjects/ControlAsistencia2026/src/main/imagenes/Logo_ITSON.png")); // NOI18N
         jLabel6.setText("jLabel6");
 
         jLabel3.setBackground(new java.awt.Color(51, 51, 51));
@@ -62,11 +72,12 @@ public class LoginJD extends javax.swing.JDialog {
         jLabel9.setForeground(new java.awt.Color(255, 255, 255));
         jLabel9.setText("Contraseña");
 
-        btnEnviarCorreo.setBackground(new java.awt.Color(0, 204, 0));
-        btnEnviarCorreo.setFont(new java.awt.Font("Helvetica Neue", 1, 18)); // NOI18N
-        btnEnviarCorreo.setForeground(new java.awt.Color(204, 255, 102));
-        btnEnviarCorreo.setText("INICIAR SESION");
-        btnEnviarCorreo.setBorder(new javax.swing.border.SoftBevelBorder(javax.swing.border.BevelBorder.RAISED));
+        btnIniciarSesion.setBackground(new java.awt.Color(0, 204, 0));
+        btnIniciarSesion.setFont(new java.awt.Font("Helvetica Neue", 1, 18)); // NOI18N
+        btnIniciarSesion.setForeground(new java.awt.Color(204, 255, 102));
+        btnIniciarSesion.setText("INICIAR SESION");
+        btnIniciarSesion.setBorder(new javax.swing.border.SoftBevelBorder(javax.swing.border.BevelBorder.RAISED));
+        btnIniciarSesion.addActionListener(this::btnIniciarSesionActionPerformed);
 
         jLabel11.setBackground(new java.awt.Color(51, 51, 51));
         jLabel11.setFont(new java.awt.Font("ITF Devanagari", 1, 12)); // NOI18N
@@ -88,15 +99,15 @@ public class LoginJD extends javax.swing.JDialog {
                             .addGroup(jPanel2Layout.createSequentialGroup()
                                 .addGap(9, 9, 9)
                                 .addComponent(jLabel6, javax.swing.GroupLayout.PREFERRED_SIZE, 283, javax.swing.GroupLayout.PREFERRED_SIZE))
-                            .addComponent(jTextField1)
+                            .addComponent(tfId)
                             .addComponent(jLabel11)
-                            .addComponent(jPasswordField1, javax.swing.GroupLayout.DEFAULT_SIZE, 304, Short.MAX_VALUE))
+                            .addComponent(tfPassword, javax.swing.GroupLayout.DEFAULT_SIZE, 304, Short.MAX_VALUE))
                         .addGap(93, 93, 93))
                     .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel2Layout.createSequentialGroup()
                         .addComponent(jLabel10)
                         .addGap(236, 236, 236))
                     .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel2Layout.createSequentialGroup()
-                        .addComponent(btnEnviarCorreo, javax.swing.GroupLayout.PREFERRED_SIZE, 155, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(btnIniciarSesion, javax.swing.GroupLayout.PREFERRED_SIZE, 155, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addGap(167, 167, 167))
                     .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel2Layout.createSequentialGroup()
                         .addComponent(jLabel9)
@@ -112,15 +123,15 @@ public class LoginJD extends javax.swing.JDialog {
                 .addGap(18, 18, 18)
                 .addComponent(jLabel10)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(jTextField1, javax.swing.GroupLayout.PREFERRED_SIZE, 43, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(tfId, javax.swing.GroupLayout.PREFERRED_SIZE, 43, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(jLabel9)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(jPasswordField1, javax.swing.GroupLayout.PREFERRED_SIZE, 43, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(tfPassword, javax.swing.GroupLayout.PREFERRED_SIZE, 43, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(jLabel11)
                 .addGap(18, 18, 18)
-                .addComponent(btnEnviarCorreo, javax.swing.GroupLayout.PREFERRED_SIZE, 44, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(btnIniciarSesion, javax.swing.GroupLayout.PREFERRED_SIZE, 44, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addContainerGap(88, Short.MAX_VALUE))
         );
 
@@ -137,6 +148,25 @@ public class LoginJD extends javax.swing.JDialog {
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
+
+    private void btnIniciarSesionActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnIniciarSesionActionPerformed
+        String itsonId = tfId.getText().trim();
+    String password = tfPassword.getText();
+
+    if (itsonId.isEmpty() || password.isEmpty()) {
+        JOptionPane.showMessageDialog(this, "Ingresa tu ID y contraseña.");
+        return;
+    }
+
+    Maestro maestro = maestrosController.login(itsonId, password);
+
+    if (maestro != null) {
+        this.maestroLogueado = maestro;
+        this.dispose();
+    } else {
+        JOptionPane.showMessageDialog(this, "ID o contraseña incorrectos.");
+    }
+    }//GEN-LAST:event_btnIniciarSesionActionPerformed
 
     /**
      * @param args the command line arguments
@@ -176,14 +206,14 @@ public class LoginJD extends javax.swing.JDialog {
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
-    private javax.swing.JButton btnEnviarCorreo;
+    private javax.swing.JButton btnIniciarSesion;
     private javax.swing.JLabel jLabel10;
     private javax.swing.JLabel jLabel11;
     private javax.swing.JLabel jLabel3;
     private javax.swing.JLabel jLabel6;
     private javax.swing.JLabel jLabel9;
     private javax.swing.JPanel jPanel2;
-    private javax.swing.JPasswordField jPasswordField1;
-    private javax.swing.JTextField jTextField1;
+    private javax.swing.JTextField tfId;
+    private javax.swing.JPasswordField tfPassword;
     // End of variables declaration//GEN-END:variables
 }

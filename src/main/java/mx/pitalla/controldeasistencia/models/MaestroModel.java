@@ -141,4 +141,21 @@ public class MaestroModel {
             return false;
         }
     }
+    
+    public Maestro login(String itsonId, String password) {
+    String sql = "SELECT * FROM maestros WHERE itson_id = ? AND password = ?";
+
+    try (Connection con = ConexionDB.getConnection()) {
+        Maestro maestro = runner.query(con, sql, new BeanHandler<>(Maestro.class), itsonId, password);
+
+        if (maestro != null) {
+            int idCarrera = obtenerIdCarrera(maestro.getId());
+            maestro.setCarrera(carreraModel.obtenerPorId(idCarrera));
+        }
+        return maestro;
+    } catch (SQLException e) {
+        System.err.println("Error en login de maestro: " + e.getMessage());
+        return null;
+    }
+    }
 }

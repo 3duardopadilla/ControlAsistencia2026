@@ -1,18 +1,74 @@
 package mx.pitalla.controldeasistencia;
 
-import java.util.List;
 import javax.swing.JOptionPane;
 import static javax.swing.JOptionPane.YES_NO_OPTION;
-import mx.pitalla.controldeasistencia.controllers.CarreraController;
-import mx.pitalla.controldeasistencia.entities.Carrera;
-import mx.pitalla.controldeasistencia.models.CarreraModel;
-
+import mx.pitalla.controldeasistencia.controllers.AsistenciaController;
+import mx.pitalla.controldeasistencia.entities.Maestro;
+import mx.pitalla.controldeasistencia.controllers.ClaseController;
 
 /**
  *
  * @author eduardopadilla
  */
 public class Interfaz extends javax.swing.JFrame {
+    private final AsistenciaController asistenciaController = new AsistenciaController();
+    private Maestro maestroLogueado;
+    private final ClaseController claseController = new ClaseController();
+    
+    private void procesarRegistroAsistencia(boolean esEntrada) {
+        int fila = tblClases.getSelectedRow();
+        if (fila == -1) {
+            JOptionPane.showMessageDialog(this, "Selecciona una clase de la lista.");
+            return;
+        }
+
+        Object idObj = tblClases.getValueAt(fila, 0);
+        if (idObj == null) {
+            JOptionPane.showMessageDialog(this, "La fila seleccionada no contiene una clase válida.");
+            return;
+        }
+
+        int claseId = (int) idObj;
+        String nombreMateria = tblClases.getValueAt(fila, 1).toString();
+        AsistenciaController.OpcionAlumno[] opciones = asistenciaController.obtenerOpcionesAlumnos(claseId);
+
+        if (opciones.length == 0) {
+            JOptionPane.showMessageDialog(this, "Esta clase no tiene alumnos activos inscritos.");
+            return;
+        }
+
+        String accion = esEntrada ? "Entrada" : "Salida";
+        AsistenciaController.OpcionAlumno seleccion = (AsistenciaController.OpcionAlumno) JOptionPane.showInputDialog(
+                this,
+                "Selecciona el alumno para registrar " + accion.toLowerCase() + " en " + nombreMateria + ":",
+                "Registrar " + accion,
+                JOptionPane.QUESTION_MESSAGE,
+                null,
+                opciones,
+                opciones[0]
+        );
+
+        if (seleccion == null) {
+            return; // El usuario presionó Cancelar
+        }
+
+        if (seleccion.id == 0) {
+            int total = esEntrada
+                    ? asistenciaController.registrarEntradaTodos(claseId)
+                    : asistenciaController.registrarSalidaTodos(claseId);
+            JOptionPane.showMessageDialog(this, "Se registraron " + total + " movimientos de " + accion.toLowerCase() + ".");
+        } else {
+            String resultado = esEntrada
+                    ? asistenciaController.registrarEntrada(claseId, seleccion.id)
+                    : asistenciaController.registrarSalida(claseId, seleccion.id);
+
+            if ("OK".equals(resultado)) {
+                JOptionPane.showMessageDialog(this, accion + " registrada correctamente para " + seleccion.etiqueta + ".");
+            } else {
+                JOptionPane.showMessageDialog(this, resultado);
+            }
+        }
+    }
     
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(Interfaz.class.getName());
 
@@ -21,16 +77,17 @@ public class Interfaz extends javax.swing.JFrame {
      */
     public Interfaz() {
         LoginJD ventanaLogin = new LoginJD(this, true);
+        ventanaLogin.setLocationRelativeTo(null);
         ventanaLogin.setVisible(true);
-        
+
+        this.maestroLogueado = ventanaLogin.getMaestroLogueado();
+        if (this.maestroLogueado == null) {
+            System.exit(0);
+        }
+
         initComponents();
-        
-        CarreraController carrerasController = new CarreraController();
-        carrerasController.llenarTabla(tblClases);
-        
-        CarreraModel carreraModel = new CarreraModel();
-        List<Carrera> carreras = carreraModel.listar();
-        System.out.println(carreras);
+        jLabel10.setText(maestroLogueado.getNombre());
+        claseController.llenarTablaPorMaestro(tblClases, maestroLogueado.getId());
     }
 
     /**
@@ -117,6 +174,7 @@ public class Interfaz extends javax.swing.JFrame {
         btnCerrarSesion.setForeground(new java.awt.Color(33, 33, 126));
         btnCerrarSesion.setText("Cerrar sesión");
         btnCerrarSesion.setBorderPainted(false);
+        btnCerrarSesion.addActionListener(this::btnCerrarSesionActionPerformed);
 
         javax.swing.GroupLayout jPanel2Layout = new javax.swing.GroupLayout(jPanel2);
         jPanel2.setLayout(jPanel2Layout);
@@ -134,13 +192,13 @@ public class Interfaz extends javax.swing.JFrame {
                             .addGroup(jPanel2Layout.createSequentialGroup()
                                 .addGap(18, 18, 18)
                                 .addComponent(jLabel7)))
-                        .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                        .addContainerGap(559, Short.MAX_VALUE))
                     .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel2Layout.createSequentialGroup()
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                        .addComponent(jLabel10)
-                        .addGap(18, 18, 18)
                         .addComponent(btnCerrarSesion)
-                        .addGap(25, 25, 25))))
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(jLabel10)
+                        .addGap(167, 167, 167))))
         );
         jPanel2Layout.setVerticalGroup(
             jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -258,6 +316,7 @@ public class Interfaz extends javax.swing.JFrame {
         btnRegistrarEntrada.setFont(new java.awt.Font("Helvetica Neue", 1, 13)); // NOI18N
         btnRegistrarEntrada.setText("Entrada");
         btnRegistrarEntrada.setBorder(new javax.swing.border.SoftBevelBorder(javax.swing.border.BevelBorder.RAISED));
+        btnRegistrarEntrada.addActionListener(this::btnRegistrarEntradaActionPerformed);
 
         btnRegistrarSalida.setBackground(new java.awt.Color(204, 204, 204));
         btnRegistrarSalida.setFont(new java.awt.Font("Helvetica Neue", 1, 13)); // NOI18N
@@ -438,7 +497,7 @@ public class Interfaz extends javax.swing.JFrame {
     }//GEN-LAST:event_btnJustificarFaltaActionPerformed
 
     private void btnRegistrarSalidaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRegistrarSalidaActionPerformed
-        // TODO add your handling code here:
+        procesarRegistroAsistencia(true);
     }//GEN-LAST:event_btnRegistrarSalidaActionPerformed
 
     private void btnEnviarCorreoMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_btnEnviarCorreoMouseClicked
@@ -467,19 +526,32 @@ public class Interfaz extends javax.swing.JFrame {
     }//GEN-LAST:event_JMSalirActionPerformed
 
     private void JMCerrarSesionActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_JMCerrarSesionActionPerformed
+        int respuesta = JOptionPane.showConfirmDialog(
+            this,
+            "¿Estás seguro de que deseas cerrar tu sesión?",
+            "Cerrando sesión",
+            YES_NO_OPTION
+        );
 
-        int respuesta = JOptionPane.showConfirmDialog(this, "Estas seguro de que deseas cerrar tu sesión?", "Cerrando sesión", YES_NO_OPTION);
-        
-        System.out.println(respuesta);
-        
-        if(respuesta==0) {
+        if (respuesta == 0) {
             this.setVisible(false);
-            LoginJD ventaLogin = new LoginJD(this, true);
-            ventaLogin.setVisible(true);
-            /* Codigo para validar la sesión */
+
+            LoginJD ventanaLogin = new LoginJD(this, true);
+            ventanaLogin.setLocationRelativeTo(null);
+            ventanaLogin.setVisible(true);
+
+            // Si cerró la ventana de login sin iniciar sesión, cerramos el programa
+            if (ventanaLogin.getMaestroLogueado() == null) {
+                System.exit(0);
+            }
+
+            // Actualizamos el maestro logueado, su nombre arriba y su tabla de clases
+            this.maestroLogueado = ventanaLogin.getMaestroLogueado();
+            jLabel10.setText(maestroLogueado.getNombre());
+            claseController.llenarTablaPorMaestro(tblClases, maestroLogueado.getId());
+
             this.setVisible(true);
         }
-        
     }//GEN-LAST:event_JMCerrarSesionActionPerformed
 
     private void jMenu9MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_jMenu9MouseClicked
@@ -498,6 +570,14 @@ public class Interfaz extends javax.swing.JFrame {
         dialog.setLocationRelativeTo(this);
         dialog.setVisible(true);
     }//GEN-LAST:event_jMaestroMouseClicked
+
+    private void btnRegistrarEntradaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRegistrarEntradaActionPerformed
+        procesarRegistroAsistencia(true);
+    }//GEN-LAST:event_btnRegistrarEntradaActionPerformed
+
+    private void btnCerrarSesionActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCerrarSesionActionPerformed
+        JMCerrarSesionActionPerformed(evt);
+    }//GEN-LAST:event_btnCerrarSesionActionPerformed
 
     /**
      * @param args the command line arguments
