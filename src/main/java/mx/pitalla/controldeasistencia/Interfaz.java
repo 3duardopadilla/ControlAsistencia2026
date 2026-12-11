@@ -75,7 +75,7 @@ public class Interfaz extends javax.swing.JFrame {
         JMCerrarSesion = new javax.swing.JMenuItem();
         JMSalir = new javax.swing.JMenuItem();
         jMenu2 = new javax.swing.JMenu();
-        jMenu3 = new javax.swing.JMenu();
+        jMaestro = new javax.swing.JMenu();
         jMenu6 = new javax.swing.JMenu();
         jMenu8 = new javax.swing.JMenu();
         jMenu9 = new javax.swing.JMenu();
@@ -395,8 +395,13 @@ public class Interfaz extends javax.swing.JFrame {
         });
         jMenuBar1.add(jMenu2);
 
-        jMenu3.setText("Maestros");
-        jMenuBar1.add(jMenu3);
+        jMaestro.setText("Maestros");
+        jMaestro.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                jMaestroMouseClicked(evt);
+            }
+        });
+        jMenuBar1.add(jMaestro);
 
         jMenu6.setText("Materias");
         jMenuBar1.add(jMenu6);
@@ -488,6 +493,12 @@ public class Interfaz extends javax.swing.JFrame {
         ventana.setVisible(true);
     }//GEN-LAST:event_jMenu2MouseClicked
 
+    private void jMaestroMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_jMaestroMouseClicked
+        MaestrosJD dialog = new MaestrosJD(this, true);
+        dialog.setLocationRelativeTo(this);
+        dialog.setVisible(true);
+    }//GEN-LAST:event_jMaestroMouseClicked
+
     /**
      * @param args the command line arguments
      */
@@ -533,9 +544,9 @@ public class Interfaz extends javax.swing.JFrame {
     private javax.swing.JLabel jLabel7;
     private javax.swing.JLabel jLabel8;
     private javax.swing.JLabel jLabel9;
+    private javax.swing.JMenu jMaestro;
     private javax.swing.JMenu jMenu1;
     private javax.swing.JMenu jMenu2;
-    private javax.swing.JMenu jMenu3;
     private javax.swing.JMenu jMenu4;
     private javax.swing.JMenu jMenu5;
     private javax.swing.JMenu jMenu6;
