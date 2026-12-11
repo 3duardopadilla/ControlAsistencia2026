@@ -197,7 +197,7 @@ public class Interfaz extends javax.swing.JFrame {
         JMSalir = new javax.swing.JMenuItem();
         jMenu2 = new javax.swing.JMenu();
         jMaestro = new javax.swing.JMenu();
-        jMenu6 = new javax.swing.JMenu();
+        mnMaterias = new javax.swing.JMenu();
         jMenu8 = new javax.swing.JMenu();
         jMenu9 = new javax.swing.JMenu();
         mnAlumnosClases = new javax.swing.JMenu();
@@ -529,8 +529,13 @@ public class Interfaz extends javax.swing.JFrame {
         });
         jMenuBar1.add(jMaestro);
 
-        jMenu6.setText("Materias");
-        jMenuBar1.add(jMenu6);
+        mnMaterias.setText("Materias");
+        mnMaterias.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                mnMateriasMouseClicked(evt);
+            }
+        });
+        jMenuBar1.add(mnMaterias);
 
         jMenu8.setText("Clases");
         jMenu8.addMouseListener(new java.awt.event.MouseAdapter() {
@@ -549,6 +554,11 @@ public class Interfaz extends javax.swing.JFrame {
         jMenuBar1.add(jMenu9);
 
         mnAlumnosClases.setText("Alumnos Clases");
+        mnAlumnosClases.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                mnAlumnosClasesMouseClicked(evt);
+            }
+        });
         jMenuBar1.add(mnAlumnosClases);
 
         setJMenuBar(jMenuBar1);
@@ -711,6 +721,18 @@ public class Interfaz extends javax.swing.JFrame {
         btnConsultarHistorialActionPerformed(evt);
     }//GEN-LAST:event_btnVerRegistroActionPerformed
 
+    private void mnMateriasMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_mnMateriasMouseClicked
+        MateriasJD dialog = new MateriasJD(this, true);
+        dialog.setLocationRelativeTo(this);
+        dialog.setVisible(true);
+    }//GEN-LAST:event_mnMateriasMouseClicked
+
+    private void mnAlumnosClasesMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_mnAlumnosClasesMouseClicked
+        AlumnosClasesJD dialog = new AlumnosClasesJD(this, true);
+        dialog.setLocationRelativeTo(this);
+        dialog.setVisible(true);
+    }//GEN-LAST:event_mnAlumnosClasesMouseClicked
+
 
 
 
@@ -764,7 +786,6 @@ public class Interfaz extends javax.swing.JFrame {
     private javax.swing.JMenu jMenu2;
     private javax.swing.JMenu jMenu4;
     private javax.swing.JMenu jMenu5;
-    private javax.swing.JMenu jMenu6;
     private javax.swing.JMenu jMenu8;
     private javax.swing.JMenu jMenu9;
     private javax.swing.JMenuBar jMenuBar1;
@@ -777,6 +798,7 @@ public class Interfaz extends javax.swing.JFrame {
     private javax.swing.JPanel jPanel6;
     private javax.swing.JScrollPane jScrollPane1;
     private javax.swing.JMenu mnAlumnosClases;
+    private javax.swing.JMenu mnMaterias;
     private javax.swing.JTable tblClases;
     // End of variables declaration//GEN-END:variables
 }
