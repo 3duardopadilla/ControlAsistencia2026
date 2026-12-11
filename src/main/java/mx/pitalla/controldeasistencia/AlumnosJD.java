@@ -26,6 +26,7 @@ public class AlumnosJD extends javax.swing.JDialog {
     // Alumno seleccionado
     Alumno alumnoSeleccionado = new Alumno();
     
+    
     /**
      * Creates new form AlumnosJD
      */
@@ -520,10 +521,62 @@ public class AlumnosJD extends javax.swing.JDialog {
     private void tblAlumnosMouseReleased(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tblAlumnosMouseReleased
         int row = tblAlumnos.getSelectedRow();
         if (row >= 0) {
-            int id = (Integer) tblAlumnos.getValueAt(row, 0);
+            int filaModelo = tblAlumnos.convertRowIndexToModel(row);
+            int id = Integer.parseInt(tblAlumnos.getValueAt(filaModelo, 0).toString());
             alumnoSeleccionado.setId(id);
-            System.out.println("ID del alumno: " + id);
         }
+    }
+
+        private void btnGuardarActionPerformed(java.awt.event.ActionEvent evt) {
+            try {
+                Carrera carrera = (Carrera) cmCarrera.getSelectedItem();
+                if (carrera == null) {
+                    JOptionPane.showMessageDialog(this, "Selecciona una carrera.");
+                    return;
+                }
+
+                String itsonId = tfItsonId.getText().trim();
+                String nombre = tfNombre.getText().trim();
+                String fechaNac = tfFechaNacimiento.getText().trim();
+                String telefono = tfTelefono.getText().trim();
+                String correo = tfCorreo.getText().trim();
+                String password = tfPassword.getText();
+
+                if (itsonId.isEmpty() || nombre.isEmpty() || fechaNac.isEmpty()
+                        || telefono.isEmpty() || correo.isEmpty() || password.isEmpty()
+                        || tfSemestre.getText().trim().isEmpty() || tfAdeudo.getText().trim().isEmpty()) {
+                    JOptionPane.showMessageDialog(this, "Todos los campos son obligatorios.");
+                    return;
+                }
+
+                int semestre = Integer.parseInt(tfSemestre.getText().trim());
+                double adeudo = Double.parseDouble(tfAdeudo.getText().trim());
+
+                Alumno alumno = new Alumno(
+                    0,
+                    carrera,
+                    itsonId,
+                    nombre,
+                    fechaNac,
+                    telefono,
+                    correo,
+                    semestre,
+                    adeudo,
+                    chkBecado.isSelected(),
+                    null,
+                    password
+                );
+
+                if (alumnosController.insertar(alumno)) {
+                    JOptionPane.showMessageDialog(this, "Alumno guardado exitosamente.");
+                    alumnosController.llenarTabla(tblAlumnos);
+                    reiniciar();
+                } else {
+                    JOptionPane.showMessageDialog(this, "No se pudo guardar el alumno.");
+                }
+            } catch (NumberFormatException e) {
+                JOptionPane.showMessageDialog(this, "Verifica que el semestre y el adeudo sean valores numéricos.");
+            }
     }//GEN-LAST:event_tblAlumnosMouseReleased
 
     private void btnEditarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEditarActionPerformed

@@ -248,7 +248,7 @@ public class MateriasJD extends javax.swing.JDialog {
         jLabel5.setBackground(new java.awt.Color(255, 255, 255));
         jLabel5.setFont(new java.awt.Font("ITF Devanagari", 1, 18)); // NOI18N
         jLabel5.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel5.setText("Carreras");
+        jLabel5.setText("Materias");
 
         lblCorreo.setBackground(new java.awt.Color(255, 255, 255));
         lblCorreo.setFont(new java.awt.Font("ITF Devanagari", 1, 14)); // NOI18N
@@ -439,10 +439,11 @@ public class MateriasJD extends javax.swing.JDialog {
     private void tblMateriasMouseReleased(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tblMateriasMouseReleased
         int row = tblMaterias.getSelectedRow();
         if (row >= 0) {
-            int id = Integer.parseInt(tblMaterias.getValueAt(row, 0).toString());
-            materiaSeleccionada = materiaController.obtenerPorId(id);
-            System.out.println("Materia seleccionada: " + id);
-        }
+            int filaModelo = tblMaterias.convertRowIndexToModel(row);
+            int id = Integer.parseInt(tblMaterias.getValueAt(filaModelo, 0).toString());
+            materiaSeleccionada = new Materia();
+            materiaSeleccionada.setId(id);
+    }
     }//GEN-LAST:event_tblMateriasMouseReleased
 
     private void btnGuardarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnGuardarActionPerformed

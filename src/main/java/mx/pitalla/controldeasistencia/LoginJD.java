@@ -5,8 +5,8 @@
 package mx.pitalla.controldeasistencia;
 
 import javax.swing.JOptionPane;
-import mx.pitalla.controldeasistencia.controllers.MaestrosController;
-import mx.pitalla.controldeasistencia.entities.Maestro;
+import mx.pitalla.controldeasistencia.controllers.UsuarioController;
+import mx.pitalla.controldeasistencia.entities.Usuario;
 
 /**
  *
@@ -14,13 +14,12 @@ import mx.pitalla.controldeasistencia.entities.Maestro;
  */
 public class LoginJD extends javax.swing.JDialog {
     
-    private final MaestrosController maestrosController = new MaestrosController();
-    private Maestro maestroLogueado = null;
+    private final UsuarioController usuarioController = new UsuarioController();
+    private Usuario usuarioLogueado = null;
 
-    public Maestro getMaestroLogueado() {
-    return maestroLogueado;
+    public Usuario getUsuarioLogueado() {
+     return usuarioLogueado;
     }
-    
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(LoginJD.class.getName());
 
     /**
@@ -150,22 +149,40 @@ public class LoginJD extends javax.swing.JDialog {
     }// </editor-fold>//GEN-END:initComponents
 
     private void btnIniciarSesionActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnIniciarSesionActionPerformed
-        String itsonId = tfId.getText().trim();
-    String password = tfPassword.getText();
+        String idTexto = tfId.getText().trim();
+        String password = new String(tfPassword.getPassword());
 
-    if (itsonId.isEmpty() || password.isEmpty()) {
-        JOptionPane.showMessageDialog(this, "Ingresa tu ID y contraseña.");
-        return;
-    }
+        if (idTexto.isEmpty() || password.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Ingresa tu ID y contraseña.");
+            return;
+        }
 
-    Maestro maestro = maestrosController.login(itsonId, password);
+        int id;
+        try {
+            id = Integer.parseInt(idTexto);
+        } catch (NumberFormatException e) {
+            JOptionPane.showMessageDialog(this, "El ID debe ser un número.");
+            return;
+        }
 
-    if (maestro != null) {
-        this.maestroLogueado = maestro;
+        Usuario usuario = usuarioController.login(id, password);
+
+        if (usuario == null) {
+            JOptionPane.showMessageDialog(this, "ID o contraseña incorrectos.");
+            return;
+        }
+
+       if (!"activo".equalsIgnoreCase(usuario.getStatus() != null ? usuario.getStatus().trim() : "")) {
+            JOptionPane.showMessageDialog(this, "Tu cuenta no está activa.");
+            return;
+        }
+
+        System.out.println("Intentando login con ID=" + id + ", password=[" + password + "]");
+
+        System.out.println("Resultado usuarioController.login: " + usuario);
+
+        usuarioLogueado = usuario;
         this.dispose();
-    } else {
-        JOptionPane.showMessageDialog(this, "ID o contraseña incorrectos.");
-    }
     }//GEN-LAST:event_btnIniciarSesionActionPerformed
 
     /**

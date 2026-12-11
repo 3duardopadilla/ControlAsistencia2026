@@ -36,7 +36,7 @@ private static final java.util.logging.Logger logger = java.util.logging.Logger.
         btnCancelar.setVisible(false);
     }
 
-    public void reiniciar() {
+   public void reiniciar() {
         tfItsonId.setText("");
         tfNombre.setText("");
         tfTelefono.setText("");
@@ -45,12 +45,14 @@ private static final java.util.logging.Logger logger = java.util.logging.Logger.
         tfPassword.setText("");
 
         cmCarrera.setSelectedIndex(-1);
-
         maestroSeleccionado = new Maestro();
 
         btnActualizar.setVisible(false);
         btnCancelar.setVisible(false);
         btnGuardar.setVisible(true);
+
+        tblAlumnos.clearSelection();
+        maestrosController.llenarTabla(tblAlumnos);
     }
 
     // Cargamos las carreras en el ComboBox
@@ -419,9 +421,9 @@ private static final java.util.logging.Logger logger = java.util.logging.Logger.
     private void tblAlumnosMouseReleased(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tblAlumnosMouseReleased
         int row = tblAlumnos.getSelectedRow();
         if (row >= 0) {
-            int id = (Integer) tblAlumnos.getValueAt(row, 0);
+            int filaModelo = tblAlumnos.convertRowIndexToModel(row);
+            int id = Integer.parseInt(tblAlumnos.getValueAt(filaModelo, 0).toString());
             maestroSeleccionado.setId(id);
-            System.out.println("ID del maestro: " + id);
         }
     }//GEN-LAST:event_tblAlumnosMouseReleased
 

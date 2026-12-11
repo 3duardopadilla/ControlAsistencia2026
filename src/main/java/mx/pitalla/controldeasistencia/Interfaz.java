@@ -1,37 +1,83 @@
 package mx.pitalla.controldeasistencia;
 
+import java.util.LinkedList;
 import javax.swing.JOptionPane;
-import static javax.swing.JOptionPane.YES_NO_OPTION;
 import mx.pitalla.controldeasistencia.controllers.AsistenciaController;
-import mx.pitalla.controldeasistencia.entities.Maestro;
-import mx.pitalla.controldeasistencia.controllers.ClaseController;
 import mx.pitalla.controldeasistencia.controllers.ClasesController;
-import mx.pitalla.controldeasistencia.entities.Maestro;
+import mx.pitalla.controldeasistencia.controllers.MaestrosController;
+import mx.pitalla.controldeasistencia.entities.Clases;
+import mx.pitalla.controldeasistencia.entities.Usuario;
 
 /**
  *
  * @author eduardopadilla
  */
 public class Interfaz extends javax.swing.JFrame {
-    private final AsistenciaController asistenciaController = new AsistenciaController();
-    private Maestro maestroLogueado;
-    private final ClaseController claseController = new ClaseController();
     
-    private void procesarRegistroAsistencia(boolean esEntrada) {
+     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(Interfaz.class.getName());
+
+    private final AsistenciaController asistenciaController = new AsistenciaController();
+    private final ClasesController clasesController = new ClasesController();
+    private final MaestrosController maestrosController = new MaestrosController();
+
+    // Estructura lineal en memoria (LinkedList<Clases>) para las clases programadas
+    private LinkedList<Clases> clasesEnMemoria = new LinkedList<>();
+
+    private Usuario usuarioLogueado;
+    private int maestroId;
+
+     private Clases obtenerClaseSeleccionada() {
         int fila = tblClases.getSelectedRow();
         if (fila == -1) {
             JOptionPane.showMessageDialog(this, "Selecciona una clase de la lista.");
-            return;
+            return null;
         }
 
-        Object idObj = tblClases.getValueAt(fila, 0);
+        int filaModelo = tblClases.convertRowIndexToModel(fila);
+        Object idObj = tblClases.getModel().getValueAt(filaModelo, 0);
         if (idObj == null) {
             JOptionPane.showMessageDialog(this, "La fila seleccionada no contiene una clase válida.");
+            return null;
+        }
+
+        int claseId;
+        try {
+            claseId = Integer.parseInt(idObj.toString());
+        } catch (NumberFormatException e) {
+            JOptionPane.showMessageDialog(this, "El identificador de la clase no es válido.");
+            return null;
+        }
+
+        for (Clases c : clasesEnMemoria) {
+            if (c.getId() == claseId) {
+                return c;
+            }
+        }
+
+        Clases claseBD = clasesController.obtenerPorId(claseId);
+        if (claseBD == null) {
+            JOptionPane.showMessageDialog(this, "No se encontró la información completa de la clase.");
+        }
+        return claseBD;
+    }
+    
+     private void procesarRegistroAsistencia(boolean esEntrada) {
+        Clases clase = obtenerClaseSeleccionada();
+        if (clase == null) {
+            return;
+        }
+          // Validar tolerancia de ±10 minutos antes de mostrar el selector
+        String validacionHorario = esEntrada
+                ? asistenciaController.validarHorarioEntrada(clase)
+                : asistenciaController.validarHorarioSalida(clase);
+
+        if (!"OK".equals(validacionHorario)) {
+            JOptionPane.showMessageDialog(this, validacionHorario, "Validación de horario", JOptionPane.WARNING_MESSAGE);
             return;
         }
 
-        int claseId = (int) idObj;
-        String nombreMateria = tblClases.getValueAt(fila, 1).toString();
+        int claseId = clase.getId();
+        String nombreMateria = clase.getMateria() != null ? clase.getMateria().getNombre() : "Clase #" + claseId;
         AsistenciaController.OpcionAlumno[] opciones = asistenciaController.obtenerOpcionesAlumnos(claseId);
 
         if (opciones.length == 0) {
@@ -55,14 +101,14 @@ public class Interfaz extends javax.swing.JFrame {
         }
 
         if (seleccion.id == 0) {
-            int total = esEntrada
-                    ? asistenciaController.registrarEntradaTodos(claseId)
-                    : asistenciaController.registrarSalidaTodos(claseId);
-            JOptionPane.showMessageDialog(this, "Se registraron " + total + " movimientos de " + accion.toLowerCase() + ".");
+            String resumen = esEntrada
+                    ? asistenciaController.registrarEntradaTodos(clase)
+                    : asistenciaController.registrarSalidaTodos(clase);
+            JOptionPane.showMessageDialog(this, resumen);
         } else {
             String resultado = esEntrada
-                    ? asistenciaController.registrarEntrada(claseId, seleccion.id)
-                    : asistenciaController.registrarSalida(claseId, seleccion.id);
+                    ? asistenciaController.registrarEntrada(clase, seleccion.id)
+                    : asistenciaController.registrarSalida(clase, seleccion.id);
 
             if ("OK".equals(resultado)) {
                 JOptionPane.showMessageDialog(this, accion + " registrada correctamente para " + seleccion.etiqueta + ".");
@@ -71,27 +117,43 @@ public class Interfaz extends javax.swing.JFrame {
             }
         }
     }
-    
-    private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(Interfaz.class.getName());
 
+     
     /**
      * Creates new form Interfaz
      */
     public Interfaz() {
-        LoginJD ventanaLogin = new LoginJD(this, true);
+        LoginJD ventanaLogin = new LoginJD(null, true);
         ventanaLogin.setLocationRelativeTo(null);
         ventanaLogin.setVisible(true);
 
-        this.maestroLogueado = ventanaLogin.getMaestroLogueado();
-        if (this.maestroLogueado == null) {
+        Usuario nuevoUsuario = ventanaLogin.getUsuarioLogueado();
+
+        if (nuevoUsuario == null) {
             System.exit(0);
+            return;
         }
 
+        usuarioLogueado = nuevoUsuario;
         initComponents();
-        jLabel10.setText(maestroLogueado.getNombre());
-        claseController.llenarTablaPorMaestro(tblClases, maestroLogueado.getId());
+        jLabel10.setText(usuarioLogueado.getNombre());
+        cargarDatosMaestro();
     }
 
+    
+        private void cargarDatosMaestro() {
+            maestroId = maestrosController.obtenerIdPorUsuarioId(usuarioLogueado.getId());
+            if (maestroId == -1) {
+                System.out.println("Usuario sin registro en maestros; cargando todas las clases disponibles.");
+            }
+
+            LinkedList<Clases> cargadas = clasesController.listar();
+            clasesEnMemoria = cargadas != null ? new LinkedList<>(cargadas) : new LinkedList<>();
+            clasesController.llenarTablaPrincipal(tblClases, clasesEnMemoria);
+    }
+
+
+    
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -138,6 +200,7 @@ public class Interfaz extends javax.swing.JFrame {
         jMenu6 = new javax.swing.JMenu();
         jMenu8 = new javax.swing.JMenu();
         jMenu9 = new javax.swing.JMenu();
+        mnAlumnosClases = new javax.swing.JMenu();
 
         jLabel9.setText("jLabel9");
 
@@ -295,7 +358,6 @@ public class Interfaz extends javax.swing.JFrame {
                 btnEnviarCorreoMouseClicked(evt);
             }
         });
-        btnEnviarCorreo.addActionListener(this::btnEnviarCorreoActionPerformed);
 
         btnJustificarFalta.setBackground(new java.awt.Color(255, 226, 38));
         btnJustificarFalta.setFont(new java.awt.Font("Helvetica Neue", 1, 13)); // NOI18N
@@ -309,6 +371,7 @@ public class Interfaz extends javax.swing.JFrame {
         btnConsultarHistorial.setForeground(new java.awt.Color(255, 255, 255));
         btnConsultarHistorial.setText("Consultar historial");
         btnConsultarHistorial.setBorder(new javax.swing.border.SoftBevelBorder(javax.swing.border.BevelBorder.RAISED));
+        btnConsultarHistorial.addActionListener(this::btnConsultarHistorialActionPerformed);
 
         jPanel6.setBackground(new java.awt.Color(255, 255, 255));
         jPanel6.setBorder(javax.swing.BorderFactory.createEtchedBorder(new java.awt.Color(204, 204, 204), null));
@@ -332,6 +395,7 @@ public class Interfaz extends javax.swing.JFrame {
         btnVerRegistro.setForeground(new java.awt.Color(255, 255, 255));
         btnVerRegistro.setText("Ver");
         btnVerRegistro.setBorder(new javax.swing.border.SoftBevelBorder(javax.swing.border.BevelBorder.RAISED));
+        btnVerRegistro.addActionListener(this::btnVerRegistroActionPerformed);
 
         javax.swing.GroupLayout jPanel6Layout = new javax.swing.GroupLayout(jPanel6);
         jPanel6.setLayout(jPanel6Layout);
@@ -484,6 +548,9 @@ public class Interfaz extends javax.swing.JFrame {
         });
         jMenuBar1.add(jMenu9);
 
+        mnAlumnosClases.setText("Alumnos Clases");
+        jMenuBar1.add(mnAlumnosClases);
+
         setJMenuBar(jMenuBar1);
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
@@ -501,7 +568,6 @@ public class Interfaz extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void btnJustificarFaltaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnJustificarFaltaActionPerformed
-        // TODO add your handling code here:
         if (!btnJustificarFalta.isEnabled()) return;
 
         int fila = tblClases.getSelectedRow();
@@ -531,29 +597,27 @@ public class Interfaz extends javax.swing.JFrame {
 
         if (seleccionada != null) {
             JustificarJD ventana = new JustificarJD(this, true, seleccionada.asistenciaId, seleccionada.etiqueta);
+            ventana.setLocationRelativeTo(this);
             ventana.setVisible(true);
         }
     }//GEN-LAST:event_btnJustificarFaltaActionPerformed
 
     private void btnRegistrarSalidaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRegistrarSalidaActionPerformed
-        procesarRegistroAsistencia(true);
+        procesarRegistroAsistencia(false);
     }//GEN-LAST:event_btnRegistrarSalidaActionPerformed
 
     private void btnEnviarCorreoMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_btnEnviarCorreoMouseClicked
-   //(parent, modal?)
-   //parent: padre o ventana principal
-   //modal(true): El parent se bloquea y el codigo se detiene y continua hasta que el JDialog se cierre
-   //modal(false): el parent no se bloquea y el codigo nunca se detiene
-   
-        
-   EnviarCorreoJD ventana = new EnviarCorreoJD(this, true);  
-   System.out.println("Abriendo nueva ventana");
-   ventana.setVisible(true);
-   System.out.println("Codigo continuado");
-        
-        
-        
-        
+        String correo = usuarioLogueado.getEmail();
+
+        if (correo == null || correo.trim().isEmpty()) {
+            JOptionPane.showMessageDialog(this, "El usuario no tiene un correo registrado.");
+            return;
+        }
+
+        EnviarCorreoJD ventana = new EnviarCorreoJD(this, true);
+        ventana.setCorreoMaestro(correo);
+        ventana.setLocationRelativeTo(this);
+        ventana.setVisible(true);
         
     }//GEN-LAST:event_btnEnviarCorreoMouseClicked
 
@@ -565,31 +629,13 @@ public class Interfaz extends javax.swing.JFrame {
     }//GEN-LAST:event_JMSalirActionPerformed
 
     private void JMCerrarSesionActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_JMCerrarSesionActionPerformed
-        int respuesta = JOptionPane.showConfirmDialog(
-            this,
-            "¿Estás seguro de que deseas cerrar tu sesión?",
-            "Cerrando sesión",
-            YES_NO_OPTION
-        );
+        int opcion = JOptionPane.showConfirmDialog(this,"¿Deseas cerrar sesión?" ,"Cerrar sesión", JOptionPane.YES_NO_OPTION);
 
-        if (respuesta == 0) {
-            this.setVisible(false);
+        if (opcion == JOptionPane.YES_OPTION) {
+            this.dispose();
 
-            LoginJD ventanaLogin = new LoginJD(this, true);
-            ventanaLogin.setLocationRelativeTo(null);
-            ventanaLogin.setVisible(true);
-
-            // Si cerró la ventana de login sin iniciar sesión, cerramos el programa
-            if (ventanaLogin.getMaestroLogueado() == null) {
-                System.exit(0);
-            }
-
-            // Actualizamos el maestro logueado, su nombre arriba y su tabla de clases
-            this.maestroLogueado = ventanaLogin.getMaestroLogueado();
-            jLabel10.setText(maestroLogueado.getNombre());
-            claseController.llenarTablaPorMaestro(tblClases, maestroLogueado.getId());
-
-            this.setVisible(true);
+            // Abrir nuevamente el inicio de sesión
+            new Interfaz().setVisible(true);
         }
     }//GEN-LAST:event_JMCerrarSesionActionPerformed
 
@@ -628,9 +674,44 @@ public class Interfaz extends javax.swing.JFrame {
         cc.llenarTablaPrincipal(tblClases, cc.listar());
     }//GEN-LAST:event_jMenu8MouseClicked
 
-    private void btnEnviarCorreoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEnviarCorreoActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_btnEnviarCorreoActionPerformed
+    private void btnConsultarHistorialActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnConsultarHistorialActionPerformed
+        Clases clase = obtenerClaseSeleccionada();
+        if (clase == null) {
+            return;
+        }
+
+        mx.pitalla.controldeasistencia.models.AsistenciaModel modelo =
+                new mx.pitalla.controldeasistencia.models.AsistenciaModel();
+        java.util.List<Object[]> registros = modelo.obtenerHistorialPorClase(clase.getId());
+
+        javax.swing.table.DefaultTableModel tablaModel = new javax.swing.table.DefaultTableModel(
+                new Object[]{"Alumno", "Fecha", "Entrada", "Salida", "Estatus", "Motivo"}, 0
+        );
+
+        if (registros != null) {
+            for (Object[] fila : registros) {
+                tablaModel.addRow(fila);
+            }
+        }
+
+        javax.swing.JTable tablaHistorial = new javax.swing.JTable(tablaModel);
+        javax.swing.JScrollPane scroll = new javax.swing.JScrollPane(tablaHistorial);
+        scroll.setPreferredSize(new java.awt.Dimension(650, 260));
+
+        String tituloClase = clase.getMateria() != null ? clase.getMateria().getNombre() : "Clase #" + clase.getId();
+        JOptionPane.showMessageDialog(
+                this,
+                scroll,
+                "Historial de asistencia - " + tituloClase,
+                JOptionPane.INFORMATION_MESSAGE
+        );
+    }//GEN-LAST:event_btnConsultarHistorialActionPerformed
+
+    private void btnVerRegistroActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnVerRegistroActionPerformed
+        btnConsultarHistorialActionPerformed(evt);
+    }//GEN-LAST:event_btnVerRegistroActionPerformed
+
+
 
 
     /**
@@ -695,6 +776,7 @@ public class Interfaz extends javax.swing.JFrame {
     private javax.swing.JPanel jPanel5;
     private javax.swing.JPanel jPanel6;
     private javax.swing.JScrollPane jScrollPane1;
+    private javax.swing.JMenu mnAlumnosClases;
     private javax.swing.JTable tblClases;
     // End of variables declaration//GEN-END:variables
 }

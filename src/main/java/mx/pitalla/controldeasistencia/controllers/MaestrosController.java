@@ -77,7 +77,7 @@ public class MaestrosController {
         return maestroModel.listar();
     }
     
-    public Maestro login(String itsonId, String password) {
-    return maestroModel.login(itsonId, password);
+    public int obtenerIdPorUsuarioId(int usuarioId) {
+        return maestroModel.obtenerIdPorUsuarioId(usuarioId);
     }
 }

@@ -5,6 +5,8 @@ package mx.pitalla.controldeasistencia.models;
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
 import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.List;
 import mx.pitalla.controldeasistencia.entities.Maestro;
@@ -142,20 +144,27 @@ public class MaestroModel {
         }
     }
     
-    public Maestro login(String itsonId, String password) {
-    String sql = "SELECT * FROM maestros WHERE itson_id = ? AND password = ?";
+    
+    
+    public int obtenerIdPorUsuarioId(int usuarioId) {
 
-    try (Connection con = ConexionDB.getConnection()) {
-        Maestro maestro = runner.query(con, sql, new BeanHandler<>(Maestro.class), itsonId, password);
+    String sql = "SELECT id FROM maestros WHERE usuario_id = ?";
 
-        if (maestro != null) {
-            int idCarrera = obtenerIdCarrera(maestro.getId());
-            maestro.setCarrera(carreraModel.obtenerPorId(idCarrera));
+    try (Connection conexion = ConexionDB.getConnection();
+         PreparedStatement ps = conexion.prepareStatement(sql)) {
+
+        ps.setInt(1, usuarioId);
+
+        try (ResultSet rs = ps.executeQuery()) {
+            if (rs.next()) {
+                return rs.getInt("id");
+            }
         }
-        return maestro;
+
     } catch (SQLException e) {
-        System.err.println("Error en login de maestro: " + e.getMessage());
-        return null;
+        System.out.println("Error al obtener maestro: " + e.getMessage());
     }
-    }
+
+    return -1;
+}
 }

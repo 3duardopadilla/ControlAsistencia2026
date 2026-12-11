@@ -231,8 +231,9 @@ public class JustificarJD extends javax.swing.JDialog {
         );
 
         if (confirmar == JOptionPane.YES_OPTION) {
+            String motivoCompleto = motivo + " - " + descripcion;
             AsistenciaController asistenciaCtrl = new AsistenciaController();
-            String resultado = asistenciaCtrl.justificarFalta(asistenciaId);
+            String resultado = asistenciaCtrl.encolarYProcesarJustificacion(asistenciaId, motivoCompleto);
 
             if ("OK".equals(resultado)) {
                 JOptionPane.showMessageDialog(this, "Falta justificada correctamente.", "Éxito", JOptionPane.INFORMATION_MESSAGE);
@@ -242,6 +243,7 @@ public class JustificarJD extends javax.swing.JDialog {
                 JOptionPane.showMessageDialog(this, resultado, "Error", JOptionPane.ERROR_MESSAGE);
             }
         }
+
     }//GEN-LAST:event_btnJustificarFaltaActionPerformed
 
     /**

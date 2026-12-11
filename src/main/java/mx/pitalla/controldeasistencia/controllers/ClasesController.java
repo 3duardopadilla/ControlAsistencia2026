@@ -21,7 +21,7 @@ import mx.pitalla.controldeasistencia.models.ClasesModel;
 
 public class ClasesController {
 
-    private final ClasesModel clasesModel;
+  private final ClasesModel clasesModel;
 
     public ClasesController() {
         this.clasesModel = new ClasesModel();
@@ -29,7 +29,7 @@ public class ClasesController {
 
     // Llena la tabla del CRUD en ClasesJD
     public void llenarTabla(JTable tabla) {
-        LinkedList<Clases> clases = clasesModel.listar();
+        LinkedList<Clases> clases = clasesModel.listarTodas();
 
         DefaultTableModel datosTabla = new DefaultTableModel();
         datosTabla.addColumn("ID");
@@ -74,14 +74,16 @@ public class ClasesController {
 
         if (clases != null) {
             for (Clases c : clases) {
-                String horaInicio = c.getHorario();
+                String horaInicio = "";
                 String horaFin = "";
 
-                // Si el horario tiene formato "08:00-09:30", lo separa automáticamente
-                if (c.getHorario() != null && c.getHorario().contains("-")) {
-                    String[] partes = c.getHorario().split("-");
+                String horarioStr = c.getHorario() != null ? c.getHorario().trim() : "";
+                if (horarioStr.contains("-")) {
+                    String[] partes = horarioStr.split("-", 2);
                     horaInicio = partes[0].trim();
-                    horaFin = partes.length > 1 ? partes[1].trim() : "";
+                    horaFin = partes[1].trim();
+                } else if (!horarioStr.isEmpty()) {
+                    horaInicio = horarioStr;
                 }
 
                 datosTabla.addRow(new Object[]{
@@ -94,6 +96,7 @@ public class ClasesController {
                 });
             }
         }
+
         tabla.setModel(datosTabla);
     }
 

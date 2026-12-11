@@ -4,6 +4,16 @@
  */
 package mx.pitalla.controldeasistencia;
 
+import jakarta.mail.Authenticator;
+import jakarta.mail.Message;
+import jakarta.mail.PasswordAuthentication;
+import jakarta.mail.Session;
+import jakarta.mail.Transport;
+import jakarta.mail.internet.InternetAddress;
+import jakarta.mail.internet.MimeMessage;
+import java.util.Properties;
+import javax.swing.JOptionPane;
+import javax.swing.SwingWorker;
 /**
  *
  * @author eduardopadilla
@@ -11,15 +21,118 @@ package mx.pitalla.controldeasistencia;
 public class EnviarCorreoJD extends javax.swing.JDialog {
     
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(EnviarCorreoJD.class.getName());
-
+    
+    private String correoMaestro;
     /**
      * Creates new form EnviarCorreoJD
      */
     public EnviarCorreoJD(java.awt.Frame parent, boolean modal) {
         super(parent, modal);
         initComponents();
+        
+        lblCorreo.setText("Correo del maestro");
     }
+    
+    public void setCorreoMaestro(String correoMaestro) {
+        this.correoMaestro = correoMaestro;
+        lblCorreo.setText(correoMaestro);
+}
 
+    private void enviarCorreo() {
+        String asunto = tfAsunto.getText().trim();
+        String mensaje = txtAsunto.getText().trim();
+
+        // Validamos los campos
+        if (asunto.isEmpty() || mensaje.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Debes escribir el asunto y el mensaje.");
+            return;
+        }
+
+        // Validamos el destinatario
+        if (correoMaestro == null || correoMaestro.trim().isEmpty()) {
+            JOptionPane.showMessageDialog(this, "No se encontró el correo del maestro.");
+            return;
+        }
+
+        // Validamos el formato del correo
+        try {
+            InternetAddress.parse(correoMaestro.trim(), true);
+        } catch (jakarta.mail.internet.AddressException e) {
+            JOptionPane.showMessageDialog(this, "El correo del maestro no tiene un formato válido.");
+            return;
+        }
+        // Obtenemos las credenciales desde las variables de entorno
+        String correoEmisor = System.getenv("GMAIL_USER");
+        String contraseña = System.getenv("GMAIL_APP_PASSWORD");
+
+        if (correoEmisor == null || contraseña == null || correoEmisor.isBlank() || contraseña.isBlank()) {
+            JOptionPane.showMessageDialog(this, "No se encontraron las credenciales de Gmail.");
+            return;
+        }
+        // Configuramos el servidor SMTP
+        Properties propiedades = new Properties();
+
+        propiedades.put("mail.smtp.host", "smtp.gmail.com");
+        propiedades.put("mail.smtp.port", "587");
+        propiedades.put("mail.smtp.auth", "true");
+        propiedades.put("mail.smtp.starttls.enable", "true");
+        propiedades.put("mail.smtp.connectiontimeout", "10000");
+        propiedades.put("mail.smtp.timeout", "10000");
+        propiedades.put("mail.smtp.writetimeout", "10000");
+
+        // Creamos la sesión
+        Session sesion = Session.getInstance(propiedades, new Authenticator() {
+            @Override
+            protected PasswordAuthentication getPasswordAuthentication() {
+                return new PasswordAuthentication(correoEmisor, contraseña);
+            }
+        });
+        // Desactivamos el botón mientras se envía
+        btnEnviarCorreo.setEnabled(false);
+        btnEnviarCorreo.setText("Enviando...");
+
+        SwingWorker<Void, Void> trabajador = new SwingWorker<>() {
+
+            @Override
+            protected Void doInBackground() throws Exception {
+
+                Message correo = new MimeMessage(sesion);
+                correo.setFrom(new InternetAddress(correoEmisor));
+
+                correo.setRecipients(Message.RecipientType.TO,InternetAddress.parse(correoMaestro.trim(), true));
+                correo.setSubject(asunto);
+                correo.setText(mensaje);
+                Transport.send(correo);
+                return null;
+            }
+
+            @Override
+            protected void done() {
+                btnEnviarCorreo.setEnabled(true);
+                btnEnviarCorreo.setText("Enviar correo");
+
+                try {
+                    get();
+                    JOptionPane.showMessageDialog(EnviarCorreoJD.this,"El correo fue aceptado para su envío.");
+                    tfAsunto.setText("");
+                    txtAsunto.setText("");
+
+                    dispose();
+
+                } catch (Exception ex) {
+                    Throwable causa = ex;
+                    while (causa.getCause() != null) {
+                        causa = causa.getCause();
+                    }
+                    JOptionPane.showMessageDialog(EnviarCorreoJD.this, "No se pudo enviar el correo.\n" + causa.getMessage(),
+                            "Error",JOptionPane.ERROR_MESSAGE);
+                }
+            }
+        };
+
+        trabajador.execute();
+}
+    
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -31,17 +144,17 @@ public class EnviarCorreoJD extends javax.swing.JDialog {
 
         jPanel3 = new javax.swing.JPanel();
         jLabel5 = new javax.swing.JLabel();
-        jLabel10 = new javax.swing.JLabel();
+        lblCorreo = new javax.swing.JLabel();
         jPanel2 = new javax.swing.JPanel();
         jLabel6 = new javax.swing.JLabel();
         jLabel7 = new javax.swing.JLabel();
         jLabel8 = new javax.swing.JLabel();
         jLabel3 = new javax.swing.JLabel();
-        jTextField1 = new javax.swing.JTextField();
+        tfAsunto = new javax.swing.JTextField();
         jLabel9 = new javax.swing.JLabel();
         btnEnviarCorreo = new javax.swing.JButton();
         jScrollPane1 = new javax.swing.JScrollPane();
-        jTextArea1 = new javax.swing.JTextArea();
+        txtAsunto = new javax.swing.JTextArea();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
 
@@ -52,10 +165,10 @@ public class EnviarCorreoJD extends javax.swing.JDialog {
         jLabel5.setForeground(new java.awt.Color(255, 255, 255));
         jLabel5.setText("Enviar correo");
 
-        jLabel10.setBackground(new java.awt.Color(255, 255, 255));
-        jLabel10.setFont(new java.awt.Font("ITF Devanagari", 1, 14)); // NOI18N
-        jLabel10.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel10.setText("Arturo.garcia90476@potros.itson.edu.mx");
+        lblCorreo.setBackground(new java.awt.Color(255, 255, 255));
+        lblCorreo.setFont(new java.awt.Font("ITF Devanagari", 1, 14)); // NOI18N
+        lblCorreo.setForeground(new java.awt.Color(255, 255, 255));
+        lblCorreo.setText("Arturo.garcia90476@potros.itson.edu.mx");
 
         javax.swing.GroupLayout jPanel3Layout = new javax.swing.GroupLayout(jPanel3);
         jPanel3.setLayout(jPanel3Layout);
@@ -65,8 +178,8 @@ public class EnviarCorreoJD extends javax.swing.JDialog {
                 .addGap(14, 14, 14)
                 .addComponent(jLabel5)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                .addComponent(jLabel10)
-                .addGap(25, 25, 25))
+                .addComponent(lblCorreo)
+                .addGap(110, 110, 110))
         );
         jPanel3Layout.setVerticalGroup(
             jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -74,14 +187,13 @@ public class EnviarCorreoJD extends javax.swing.JDialog {
                 .addContainerGap(11, Short.MAX_VALUE)
                 .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addComponent(jLabel5)
-                    .addComponent(jLabel10))
+                    .addComponent(lblCorreo))
                 .addContainerGap())
         );
 
         jPanel2.setBackground(new java.awt.Color(21, 92, 197));
-        jPanel2.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Helvetica Neue", 0, 13), new java.awt.Color(255, 255, 255))); // NOI18N
+        jPanel2.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Segoe UI", 0, 12), new java.awt.Color(255, 255, 255))); // NOI18N
 
-        jLabel6.setIcon(new javax.swing.ImageIcon("/Users/eduardopadilla/NetBeansProjects/ControlAsistencia2026/src/main/imagenes/Logo_ITSON.png")); // NOI18N
         jLabel6.setText("jLabel6");
 
         jLabel7.setBackground(new java.awt.Color(255, 255, 255));
@@ -137,10 +249,11 @@ public class EnviarCorreoJD extends javax.swing.JDialog {
         btnEnviarCorreo.setForeground(new java.awt.Color(255, 255, 255));
         btnEnviarCorreo.setText("Enviar correo");
         btnEnviarCorreo.setBorder(new javax.swing.border.SoftBevelBorder(javax.swing.border.BevelBorder.RAISED));
+        btnEnviarCorreo.addActionListener(this::btnEnviarCorreoActionPerformed);
 
-        jTextArea1.setColumns(20);
-        jTextArea1.setRows(5);
-        jScrollPane1.setViewportView(jTextArea1);
+        txtAsunto.setColumns(20);
+        txtAsunto.setRows(5);
+        jScrollPane1.setViewportView(txtAsunto);
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
@@ -148,18 +261,19 @@ public class EnviarCorreoJD extends javax.swing.JDialog {
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addComponent(jPanel2, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
             .addComponent(jPanel3, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
-                .addContainerGap(57, Short.MAX_VALUE)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(jTextField1, javax.swing.GroupLayout.PREFERRED_SIZE, 222, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jLabel3)
-                    .addComponent(jLabel9)
-                    .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 1019, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addGap(63, 63, 63))
             .addGroup(layout.createSequentialGroup()
-                .addGap(482, 482, 482)
-                .addComponent(btnEnviarCorreo, javax.swing.GroupLayout.PREFERRED_SIZE, 155, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(0, 0, Short.MAX_VALUE))
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(layout.createSequentialGroup()
+                        .addGap(63, 63, 63)
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(jLabel9)
+                            .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 904, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(tfAsunto, javax.swing.GroupLayout.PREFERRED_SIZE, 222, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(jLabel3)))
+                    .addGroup(layout.createSequentialGroup()
+                        .addGap(431, 431, 431)
+                        .addComponent(btnEnviarCorreo, javax.swing.GroupLayout.PREFERRED_SIZE, 155, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                .addContainerGap(61, Short.MAX_VALUE))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -170,18 +284,22 @@ public class EnviarCorreoJD extends javax.swing.JDialog {
                 .addGap(18, 18, 18)
                 .addComponent(jLabel3)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(jTextField1, javax.swing.GroupLayout.PREFERRED_SIZE, 32, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(tfAsunto, javax.swing.GroupLayout.PREFERRED_SIZE, 32, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addComponent(jLabel9)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 338, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(32, 32, 32)
+                .addGap(12, 12, 12)
+                .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 306, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(18, 18, 18)
                 .addComponent(btnEnviarCorreo, javax.swing.GroupLayout.PREFERRED_SIZE, 44, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(20, Short.MAX_VALUE))
+                .addContainerGap(26, Short.MAX_VALUE))
         );
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
+
+    private void btnEnviarCorreoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEnviarCorreoActionPerformed
+        enviarCorreo();
+    }//GEN-LAST:event_btnEnviarCorreoActionPerformed
 
     /**
      * @param args the command line arguments
@@ -222,7 +340,6 @@ public class EnviarCorreoJD extends javax.swing.JDialog {
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnEnviarCorreo;
-    private javax.swing.JLabel jLabel10;
     private javax.swing.JLabel jLabel3;
     private javax.swing.JLabel jLabel5;
     private javax.swing.JLabel jLabel6;
@@ -232,7 +349,8 @@ public class EnviarCorreoJD extends javax.swing.JDialog {
     private javax.swing.JPanel jPanel2;
     private javax.swing.JPanel jPanel3;
     private javax.swing.JScrollPane jScrollPane1;
-    private javax.swing.JTextArea jTextArea1;
-    private javax.swing.JTextField jTextField1;
+    private javax.swing.JLabel lblCorreo;
+    private javax.swing.JTextField tfAsunto;
+    private javax.swing.JTextArea txtAsunto;
     // End of variables declaration//GEN-END:variables
 }

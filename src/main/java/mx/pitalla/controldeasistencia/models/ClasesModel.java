@@ -3,7 +3,6 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
 package mx.pitalla.controldeasistencia.models;
-
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.ArrayList;
@@ -15,32 +14,61 @@ import mx.pitalla.controldeasistencia.entities.Materia;
 import org.apache.commons.dbutils.QueryRunner;
 import org.apache.commons.dbutils.handlers.BeanHandler;
 import org.apache.commons.dbutils.handlers.BeanListHandler;
-
+/**
+ *
+ * @author jossu
+ */
 public class ClasesModel {
 
     private final QueryRunner runner = new QueryRunner();
 
-    // Lista todas las clases en una LinkedList
-    public LinkedList<Clases> listar() {
-        String sql = "SELECT id, horario, numero_aula AS numeroAula, dias_semana AS diasSemana, "
-                + "costo, ciclo_escolar AS cicloEscolar, modalidad FROM clases";
+    // Obtenemos todas las clases registradas en una LinkedList
+    public LinkedList<Clases> listarTodas() {
+        String sql = "SELECT c.id, c.horario, c.numero_aula, c.dias_semana, c.costo, c.ciclo_escolar, c.modalidad, "
+                + "m.id AS materia_id, m.nombre AS materia_nombre, "
+                + "ma.id AS maestro_id, ma.nombre AS maestro_nombre "
+                + "FROM clases c "
+                + "INNER JOIN materias m ON c.materia_id = m.id "
+                + "LEFT JOIN maestros ma ON c.maestro_id = ma.id";
 
         try (Connection con = ConexionDB.getConnection()) {
-            List<Clases> resultado = runner.query(con, sql, new BeanListHandler<>(Clases.class));
-            LinkedList<Clases> clases = new LinkedList<>();
+            return runner.query(con, sql, rs -> {
+                LinkedList<Clases> lista = new LinkedList<>();
 
-            if (resultado != null) {
-                for (Clases c : resultado) {
-                    c.setMateria(obtenerMateriaPorClase(c.getId()));
-                    c.setMaestro(obtenerMaestroPorClase(c.getId()));
-                    clases.add(c);
+                while (rs.next()) {
+                    Materia materia = new Materia();
+                    materia.setId(rs.getInt("materia_id"));
+                    materia.setNombre(rs.getString("materia_nombre"));
+
+                    Maestro maestro = new Maestro();
+                    maestro.setId(rs.getInt("maestro_id"));
+                    maestro.setNombre(rs.getString("maestro_nombre"));
+
+                    Clases clase = new Clases();
+                    clase.setId(rs.getInt("id"));
+                    clase.setMateria(materia);
+                    clase.setMaestro(maestro);
+                    clase.setHorario(rs.getString("horario"));
+                    clase.setNumeroAula(rs.getString("numero_aula"));
+                    clase.setDiasSemana(rs.getString("dias_semana"));
+                    clase.setCosto(rs.getDouble("costo"));
+                    clase.setCicloEscolar(rs.getString("ciclo_escolar"));
+                    clase.setModalidad(rs.getString("modalidad"));
+
+                    lista.add(clase);
                 }
-            }
-            return clases;
+
+                return lista;
+            });
         } catch (SQLException e) {
-            System.err.println("Error al listar clases: " + e.getMessage());
+            System.err.println("Error al listar todas las clases: " + e.getMessage());
             return new LinkedList<>();
         }
+    }
+
+    // Alias para mantener compatibilidad con ClasesController.listar()
+    public LinkedList<Clases> listar() {
+        return listarTodas();
     }
 
     // Auxiliar: obtiene la Materia asociada a una clase
@@ -70,7 +98,7 @@ public class ClasesModel {
         }
     }
 
-    // Catálogo en ArrayList para llenar cmMateria (en lo que tu compañera termina MateriaModel)
+    // Catálogo en ArrayList para llenar cmMateria
     public ArrayList<Materia> listarMaterias() {
         String sql = "SELECT id, nombre, clave_materia AS claveMateria, creditos, horas_semana, semestre FROM materias";
         try (Connection con = ConexionDB.getConnection()) {
@@ -82,7 +110,7 @@ public class ClasesModel {
         }
     }
 
-    // Catálogo en ArrayList para llenar cmMaestro (en lo que tu compañero termina MaestroModel)
+    // Catálogo en ArrayList para llenar cmMaestro
     public ArrayList<Maestro> listarMaestros() {
         String sql = "SELECT id, itson_id, nombre, correo, telefono, rfc, password FROM maestros";
         try (Connection con = ConexionDB.getConnection()) {
@@ -173,4 +201,5 @@ public class ClasesModel {
             return false;
         }
     }
+
 }
