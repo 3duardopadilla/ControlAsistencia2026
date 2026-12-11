@@ -79,4 +79,40 @@ public class AsistenciaModel {
             return false;
         }
     }
+    public List<Object[]> listarFaltasPorClase(int claseId) {
+        String sql = "SELECT a.id, al.itson_id, al.nombre, a.fecha "
+                + "FROM asistencias a "
+                + "INNER JOIN alumnos al ON a.alumno_id = al.id "
+                + "WHERE a.clase_id = ? AND a.estatus = 'Falta' "
+                + "ORDER BY a.fecha DESC, al.nombre ASC";
+
+        try (Connection con = ConexionDB.getConnection()) {
+            return runner.query(con, sql, rs -> {
+                List<Object[]> lista = new ArrayList<>();
+                while (rs.next()) {
+                    lista.add(new Object[]{
+                        rs.getInt("id"),
+                        rs.getString("itson_id") + " - " + rs.getString("nombre") + " (" + rs.getDate("fecha") + ")"
+                    });
+                }
+                return lista;
+            }, claseId);
+        } catch (SQLException e) {
+            System.err.println("Error al listar faltas de la clase: " + e.getMessage());
+            return new ArrayList<>();
+        }
+    }
+
+    public boolean justificarFalta(int asistenciaId) {
+        String sql = "UPDATE asistencias SET estatus = 'Justificada' "
+                + "WHERE id = ? AND estatus = 'Falta'";
+
+        try (Connection con = ConexionDB.getConnection()) {
+            int filas = runner.update(con, sql, asistenciaId);
+            return filas > 0;
+        } catch (SQLException e) {
+            System.err.println("Error al justificar falta: " + e.getMessage());
+            return false;
+        }
+    }
 }

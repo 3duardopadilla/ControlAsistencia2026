@@ -102,4 +102,44 @@ public class AsistenciaController {
         }
         return contador;
     }
+    public static class OpcionFalta {
+        public final int asistenciaId;
+        public final String etiqueta;
+
+        public OpcionFalta(int asistenciaId, String etiqueta) {
+            this.asistenciaId = asistenciaId;
+            this.etiqueta = etiqueta;
+        }
+
+        @Override
+        public String toString() {
+            return etiqueta;
+        }
+    }
+
+    public OpcionFalta[] obtenerFaltasPorClase(int claseId) {
+        List<Object[]> faltas = asistenciaModel.listarFaltasPorClase(claseId);
+        if (faltas == null || faltas.isEmpty()) {
+            return new OpcionFalta[0];
+        }
+
+        List<OpcionFalta> opciones = new ArrayList<>();
+        for (Object[] f : faltas) {
+            int id = (int) f[0];
+            String etiqueta = (String) f[1];
+            opciones.add(new OpcionFalta(id, etiqueta));
+        }
+
+        return opciones.toArray(new OpcionFalta[0]);
+    }
+
+    public String justificarFalta(int asistenciaId) {
+        if (asistenciaId <= 0) {
+            return "Selecciona un registro de falta válido.";
+        }
+        if (asistenciaModel.justificarFalta(asistenciaId)) {
+            return "OK";
+        }
+        return "No se pudo justificar la falta en la base de datos.";
+    }
 }

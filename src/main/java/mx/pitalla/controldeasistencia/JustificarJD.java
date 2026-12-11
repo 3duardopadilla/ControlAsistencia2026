@@ -4,6 +4,9 @@
  */
 package mx.pitalla.controldeasistencia;
 
+import javax.swing.JOptionPane;
+import mx.pitalla.controldeasistencia.controllers.AsistenciaController;
+
 /**
  *
  * @author eduardopadilla
@@ -15,11 +18,25 @@ public class JustificarJD extends javax.swing.JDialog {
     /**
      * Creates new form JustificarJD
      */
+ 
+    private int asistenciaId = -1;
+    private String detalleFalta = "";
+
     public JustificarJD(java.awt.Frame parent, boolean modal) {
         super(parent, modal);
         initComponents();
+        setLocationRelativeTo(parent);
+        txaJusticacion.setLineWrap(true);
+        txaJusticacion.setWrapStyleWord(true);
+        reiniciar();
     }
 
+    public JustificarJD(java.awt.Frame parent, boolean modal, int asistenciaId, String detalleFalta) {
+        this(parent, modal);
+        this.asistenciaId = asistenciaId;
+        this.detalleFalta = detalleFalta;
+        jLabel10.setText(detalleFalta);
+    }
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -29,27 +46,28 @@ public class JustificarJD extends javax.swing.JDialog {
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
-        btnEnviarCorreo = new javax.swing.JButton();
+        btnJustificarFalta = new javax.swing.JButton();
         jPanel3 = new javax.swing.JPanel();
         jLabel5 = new javax.swing.JLabel();
         jLabel10 = new javax.swing.JLabel();
         jScrollPane1 = new javax.swing.JScrollPane();
-        jTextArea1 = new javax.swing.JTextArea();
+        txaJusticacion = new javax.swing.JTextArea();
         jPanel2 = new javax.swing.JPanel();
         jLabel6 = new javax.swing.JLabel();
         jLabel7 = new javax.swing.JLabel();
         jLabel8 = new javax.swing.JLabel();
         jLabel3 = new javax.swing.JLabel();
-        jTextField1 = new javax.swing.JTextField();
+        txtMotivo = new javax.swing.JTextField();
         jLabel9 = new javax.swing.JLabel();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
 
-        btnEnviarCorreo.setBackground(new java.awt.Color(0, 204, 0));
-        btnEnviarCorreo.setFont(new java.awt.Font("Helvetica Neue", 1, 18)); // NOI18N
-        btnEnviarCorreo.setForeground(new java.awt.Color(255, 255, 255));
-        btnEnviarCorreo.setText("Justificar falta");
-        btnEnviarCorreo.setBorder(new javax.swing.border.SoftBevelBorder(javax.swing.border.BevelBorder.RAISED));
+        btnJustificarFalta.setBackground(new java.awt.Color(0, 204, 0));
+        btnJustificarFalta.setFont(new java.awt.Font("Helvetica Neue", 1, 18)); // NOI18N
+        btnJustificarFalta.setForeground(new java.awt.Color(255, 255, 255));
+        btnJustificarFalta.setText("Justificar falta");
+        btnJustificarFalta.setBorder(new javax.swing.border.SoftBevelBorder(javax.swing.border.BevelBorder.RAISED));
+        btnJustificarFalta.addActionListener(this::btnJustificarFaltaActionPerformed);
 
         jPanel3.setBackground(new java.awt.Color(77, 106, 197));
 
@@ -84,14 +102,13 @@ public class JustificarJD extends javax.swing.JDialog {
                 .addContainerGap())
         );
 
-        jTextArea1.setColumns(20);
-        jTextArea1.setRows(5);
-        jScrollPane1.setViewportView(jTextArea1);
+        txaJusticacion.setColumns(20);
+        txaJusticacion.setRows(5);
+        jScrollPane1.setViewportView(txaJusticacion);
 
         jPanel2.setBackground(new java.awt.Color(21, 92, 197));
-        jPanel2.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Helvetica Neue", 0, 13), new java.awt.Color(255, 255, 255))); // NOI18N
+        jPanel2.setBorder(javax.swing.BorderFactory.createTitledBorder(null, "", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Segoe UI", 0, 12), new java.awt.Color(255, 255, 255))); // NOI18N
 
-        jLabel6.setIcon(new javax.swing.ImageIcon("/Users/eduardopadilla/NetBeansProjects/ControlAsistencia2026/src/main/imagenes/Logo_ITSON.png")); // NOI18N
         jLabel6.setText("jLabel6");
 
         jLabel7.setBackground(new java.awt.Color(255, 255, 255));
@@ -153,13 +170,13 @@ public class JustificarJD extends javax.swing.JDialog {
                     .addGroup(layout.createSequentialGroup()
                         .addGap(146, 146, 146)
                         .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addComponent(jTextField1, javax.swing.GroupLayout.PREFERRED_SIZE, 222, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(txtMotivo, javax.swing.GroupLayout.PREFERRED_SIZE, 222, javax.swing.GroupLayout.PREFERRED_SIZE)
                             .addComponent(jLabel3)
                             .addComponent(jLabel9)
                             .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 1019, javax.swing.GroupLayout.PREFERRED_SIZE)))
                     .addGroup(layout.createSequentialGroup()
                         .addGap(585, 585, 585)
-                        .addComponent(btnEnviarCorreo, javax.swing.GroupLayout.PREFERRED_SIZE, 155, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                        .addComponent(btnJustificarFalta, javax.swing.GroupLayout.PREFERRED_SIZE, 155, javax.swing.GroupLayout.PREFERRED_SIZE)))
                 .addGap(0, 184, Short.MAX_VALUE))
         );
         layout.setVerticalGroup(
@@ -171,18 +188,61 @@ public class JustificarJD extends javax.swing.JDialog {
                 .addGap(18, 18, 18)
                 .addComponent(jLabel3)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(jTextField1, javax.swing.GroupLayout.PREFERRED_SIZE, 32, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(txtMotivo, javax.swing.GroupLayout.PREFERRED_SIZE, 32, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addComponent(jLabel9)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 338, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                .addComponent(btnEnviarCorreo, javax.swing.GroupLayout.PREFERRED_SIZE, 44, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(btnJustificarFalta, javax.swing.GroupLayout.PREFERRED_SIZE, 44, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addContainerGap(26, Short.MAX_VALUE))
         );
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
+
+    private void btnJustificarFaltaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnJustificarFaltaActionPerformed
+        // TODO add your handling code here:
+        String motivo = txtMotivo.getText().trim();
+        String descripcion = txaJusticacion.getText().trim();
+
+        if (asistenciaId <= 0) {
+            JOptionPane.showMessageDialog(this, "Abre esta ventana seleccionando una falta desde la pantalla principal.", "Aviso", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        if (motivo.isEmpty() || motivo.length() < 4) {
+            JOptionPane.showMessageDialog(this, "Ingresa un motivo válido (mínimo 4 caracteres).", "Campo obligatorio", JOptionPane.WARNING_MESSAGE);
+            txtMotivo.requestFocus();
+            return;
+        }
+
+        if (descripcion.isEmpty() || descripcion.length() < 10) {
+            JOptionPane.showMessageDialog(this, "Describe la justificación (mínimo 10 caracteres).", "Campo obligatorio", JOptionPane.WARNING_MESSAGE);
+            txaJusticacion.requestFocus();
+            return;
+        }
+
+        int confirmar = JOptionPane.showConfirmDialog(
+            this,
+            "¿Confirmas justificar la falta de:\n" + detalleFalta + "\nMotivo: " + motivo + "?",
+            "Confirmar justificación",
+            JOptionPane.YES_NO_OPTION
+        );
+
+        if (confirmar == JOptionPane.YES_OPTION) {
+            AsistenciaController asistenciaCtrl = new AsistenciaController();
+            String resultado = asistenciaCtrl.justificarFalta(asistenciaId);
+
+            if ("OK".equals(resultado)) {
+                JOptionPane.showMessageDialog(this, "Falta justificada correctamente.", "Éxito", JOptionPane.INFORMATION_MESSAGE);
+                reiniciar();
+                dispose();
+            } else {
+                JOptionPane.showMessageDialog(this, resultado, "Error", JOptionPane.ERROR_MESSAGE);
+            }
+        }
+    }//GEN-LAST:event_btnJustificarFaltaActionPerformed
 
     /**
      * @param args the command line arguments
@@ -222,7 +282,7 @@ public class JustificarJD extends javax.swing.JDialog {
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
-    private javax.swing.JButton btnEnviarCorreo;
+    private javax.swing.JButton btnJustificarFalta;
     private javax.swing.JLabel jLabel10;
     private javax.swing.JLabel jLabel3;
     private javax.swing.JLabel jLabel5;
@@ -233,7 +293,13 @@ public class JustificarJD extends javax.swing.JDialog {
     private javax.swing.JPanel jPanel2;
     private javax.swing.JPanel jPanel3;
     private javax.swing.JScrollPane jScrollPane1;
-    private javax.swing.JTextArea jTextArea1;
-    private javax.swing.JTextField jTextField1;
+    private javax.swing.JTextArea txaJusticacion;
+    private javax.swing.JTextField txtMotivo;
     // End of variables declaration//GEN-END:variables
+
+    private void reiniciar() {
+        txtMotivo.setText("");
+        txaJusticacion.setText("");
+        txtMotivo.requestFocus();
+    }
 }

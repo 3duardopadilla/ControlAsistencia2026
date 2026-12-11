@@ -295,6 +295,7 @@ public class Interfaz extends javax.swing.JFrame {
                 btnEnviarCorreoMouseClicked(evt);
             }
         });
+        btnEnviarCorreo.addActionListener(this::btnEnviarCorreoActionPerformed);
 
         btnJustificarFalta.setBackground(new java.awt.Color(255, 226, 38));
         btnJustificarFalta.setFont(new java.awt.Font("Helvetica Neue", 1, 13)); // NOI18N
@@ -501,6 +502,37 @@ public class Interfaz extends javax.swing.JFrame {
 
     private void btnJustificarFaltaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnJustificarFaltaActionPerformed
         // TODO add your handling code here:
+        if (!btnJustificarFalta.isEnabled()) return;
+
+        int fila = tblClases.getSelectedRow();
+        if (fila == -1) {
+            JOptionPane.showMessageDialog(this, "Selecciona primero una clase de la tabla.", "Aviso", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        int claseId = Integer.parseInt(tblClases.getValueAt(fila, 0).toString());
+        AsistenciaController asistenciaCtrl = new AsistenciaController();
+        AsistenciaController.OpcionFalta[] faltas = asistenciaCtrl.obtenerFaltasPorClase(claseId);
+
+        if (faltas.length == 0) {
+            JOptionPane.showMessageDialog(this, "No hay faltas registradas en esta clase.", "Sin faltas", JOptionPane.INFORMATION_MESSAGE);
+            return;
+        }
+
+        AsistenciaController.OpcionFalta seleccionada = (AsistenciaController.OpcionFalta) JOptionPane.showInputDialog(
+            this,
+            "Selecciona el alumno y fecha de la falta a justificar:",
+            "Justificar falta",
+            JOptionPane.QUESTION_MESSAGE,
+            null,
+            faltas,
+            faltas[0]
+        );
+
+        if (seleccionada != null) {
+            JustificarJD ventana = new JustificarJD(this, true, seleccionada.asistenciaId, seleccionada.etiqueta);
+            ventana.setVisible(true);
+        }
     }//GEN-LAST:event_btnJustificarFaltaActionPerformed
 
     private void btnRegistrarSalidaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRegistrarSalidaActionPerformed
@@ -595,6 +627,10 @@ public class Interfaz extends javax.swing.JFrame {
         ClasesController cc = new ClasesController();
         cc.llenarTablaPrincipal(tblClases, cc.listar());
     }//GEN-LAST:event_jMenu8MouseClicked
+
+    private void btnEnviarCorreoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEnviarCorreoActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_btnEnviarCorreoActionPerformed
 
 
     /**

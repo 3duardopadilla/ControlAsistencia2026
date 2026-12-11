@@ -3,7 +3,16 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JDialog.java to edit this template
  */
 package mx.pitalla.controldeasistencia;
-
+import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
+import java.util.ArrayList;
+import javax.swing.JOptionPane;
+import javax.swing.ListSelectionModel;
+import mx.pitalla.controldeasistencia.controllers.ClasesController;
+import mx.pitalla.controldeasistencia.entities.Clases;
+import mx.pitalla.controldeasistencia.entities.Maestro;
+import mx.pitalla.controldeasistencia.entities.Materia;
 /**
  *
  * @author puma_
@@ -11,20 +20,247 @@ package mx.pitalla.controldeasistencia;
 public class ClasesJD extends javax.swing.JDialog {
     
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(ClasesJD.class.getName());
+    private final ClasesController clasesController = new ClasesController();
+    private ArrayList<Materia> listaMaterias = new ArrayList<>();
+    private ArrayList<Maestro> listaMaestros = new ArrayList<>();
+    private Clases claseSeleccionada = new Clases();
 
-    /**
-     * Creates new form ClasesJD
-     */
     public ClasesJD(java.awt.Frame parent, boolean modal) {
         super(parent, modal);
         initComponents();
+        setLocationRelativeTo(parent);
+
+        //Evita que se editen celdas con doble clic y permite solo una fila seleccionada
+        jTable1.setDefaultEditor(Object.class, null);
+        jTable1.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+
+        cargarMaterias();
+        cargarMaestros();
+        cargarTabla();
+
+        btnActualizarClases.setVisible(false);
+        btnCancelarClases.setVisible(false);
+    }
+
+    private void cargarTabla() {
+        try {
+            clasesController.llenarTabla(jTable1);
+        } catch (Exception e) {
+            logger.log(java.util.logging.Level.SEVERE, "Error al cargar tabla de clases", e);
+            JOptionPane.showMessageDialog(
+                this,
+                "No se pudieron cargar las clases desde la base de datos.",
+                "Error de conexión",
+                JOptionPane.ERROR_MESSAGE
+            );
+        }
+    }
+
+    private void cargarMaterias() {
+        try {
+            cmbMateria.removeAllItems();
+            listaMaterias = clasesController.listarMaterias();
+            if (listaMaterias != null) {
+                for (Materia m : listaMaterias) {
+                    cmbMateria.addItem(m.getNombre());
+                }
+            }
+            cmbMateria.setSelectedIndex(-1);
+        } catch (Exception e) {
+            logger.log(java.util.logging.Level.SEVERE, "Error al cargar materias", e);
+            JOptionPane.showMessageDialog(
+                this,
+                "Error al cargar el catálogo de materias.",
+                "Error",
+                JOptionPane.ERROR_MESSAGE
+            );
+        }
+    }
+
+    private void cargarMaestros() {
+        try {
+            cmbMaestro.removeAllItems();
+            listaMaestros = clasesController.listarMaestros();
+            if (listaMaestros != null) {
+                for (Maestro ma : listaMaestros) {
+                    cmbMaestro.addItem(ma.getNombre());
+                }
+            }
+            cmbMaestro.setSelectedIndex(-1);
+        } catch (Exception e) {
+            logger.log(java.util.logging.Level.SEVERE, "Error al cargar maestros", e);
+            JOptionPane.showMessageDialog(
+                this,
+                "Error al cargar el catálogo de maestros.", "Error",
+                JOptionPane.ERROR_MESSAGE
+            );
+        }
+    }
+
+    private void seleccionarMateria(int id) {
+        for (int i = 0; i < listaMaterias.size(); i++) {
+            if (listaMaterias.get(i).getId() == id) {
+                cmbMateria.setSelectedIndex(i);
+                return;
+            }
+        }
+        cmbMateria.setSelectedIndex(-1);
+    }
+
+    private void seleccionarMaestro(int id) {
+        for (int i = 0; i < listaMaestros.size(); i++) {
+            if (listaMaestros.get(i).getId() == id) {
+                cmbMaestro.setSelectedIndex(i);
+                return;
+            }
+        }
+        cmbMaestro.setSelectedIndex(-1);
+    }
+
+    public void reiniciar() {
+        cmbMateria.setSelectedIndex(-1);
+        cmbMaestro.setSelectedIndex(-1);
+        txtHorario.setText("");
+        txtAula.setText("");
+        txtDias.setText("");
+        txtCiclo.setText("");
+        txtCosto.setText("");
+        
+        if (cmbModalidad.getItemCount() > 0) {
+            cmbModalidad.setSelectedIndex(0);
+        }
+
+        jTable1.clearSelection();
+        claseSeleccionada = new Clases();
+
+        btnActualizarClases.setVisible(false);
+        btnCancelarClases.setVisible(false);
+        btnGuardarClases.setVisible(true);
     }
 
     /**
-     * This method is called from within the constructor to initialize the form.
-     * WARNING: Do NOT modify this code. The content of this method is always
-     * regenerated by the Form Editor.
+     * Valida todos los campos del formulario y construye el objeto Clases.
+     * Regresa null si algún dato es inválido (mostrando el aviso correspondiente).
      */
+    private Clases validarYConstruirClase(int id) {
+        //Materia
+        int idxMateria = cmbMateria.getSelectedIndex();
+        if (idxMateria < 0 || idxMateria >= listaMaterias.size()) {
+            JOptionPane.showMessageDialog(this, "Selecciona una materia.", "Validación", JOptionPane.WARNING_MESSAGE);
+            cmbMateria.requestFocus();
+            return null;
+        }
+
+        // Maestro
+        int idxMaestro = cmbMaestro.getSelectedIndex();
+        if (idxMaestro < 0 || idxMaestro >= listaMaestros.size()) {
+            JOptionPane.showMessageDialog(this, "Selecciona un maestro.", "Validación", JOptionPane.WARNING_MESSAGE);
+            cmbMaestro.requestFocus();
+            return null;
+        }
+
+        //Horario (formato HH:mm-HH:mm y hora fin > hora inicio)
+        String horarioTexto = txtHorario.getText().trim();
+        if (horarioTexto.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Ingresa el horario (ejemplo: 08:00-09:30).", "Validación", JOptionPane.WARNING_MESSAGE);
+            txtHorario.requestFocus();
+            return null;
+        }
+        String horario;
+        try {
+            String[] partes = horarioTexto.split("-");
+            if (partes.length != 2) {
+                throw new DateTimeParseException("Falta separador '-'", horarioTexto, 0);
+            }
+            DateTimeFormatter lector = DateTimeFormatter.ofPattern("H:mm");
+            DateTimeFormatter salida = DateTimeFormatter.ofPattern("HH:mm");
+            LocalTime inicio = LocalTime.parse(partes[0].trim(), lector);
+            LocalTime fin = LocalTime.parse(partes[1].trim(), lector);
+
+            if (!fin.isAfter(inicio)) {
+                JOptionPane.showMessageDialog(this, "La hora de fin debe ser posterior a la hora de inicio.", "Validación", JOptionPane.WARNING_MESSAGE);
+                txtHorario.requestFocus();
+                return null;
+            }
+            horario = inicio.format(salida) + "-" + fin.format(salida);
+        } catch (DateTimeParseException e) {
+            JOptionPane.showMessageDialog(this, "Formato de horario inválido. Usa HH:mm-HH:mm (ejemplo: 08:00-09:30).", "Validación", JOptionPane.WARNING_MESSAGE);
+            txtHorario.requestFocus();
+            return null;
+        }
+
+        //Aula
+        String aula = txtAula.getText().trim();
+        if (aula.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Ingresa el número de aula (ejemplo: LV-1800).", "Validación", JOptionPane.WARNING_MESSAGE);
+            txtAula.requestFocus();
+            return null;
+        }
+        if (aula.length() > 30 || !aula.matches("^[a-zA-Z0-9\\s\\-]+$")) {
+            JOptionPane.showMessageDialog(this, "El aula solo puede contener letras, números, espacios o guiones (máximo 30 caracteres).", "Validación", JOptionPane.WARNING_MESSAGE);
+            txtAula.requestFocus();
+            return null;
+        }
+
+        //Días de la semana
+        String dias = txtDias.getText().trim();
+        if (dias.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Ingresa los días de la semana (ejemplo: Lunes, Miércoles, Viernes).", "Validación", JOptionPane.WARNING_MESSAGE);
+            txtDias.requestFocus();
+            return null;
+        }
+        if (dias.length() > 60 || !dias.matches("^[a-zA-ZáéíóúÁÉÍÓÚñÑ\\s,\\-]+$")) {
+            JOptionPane.showMessageDialog(this, "El campo Días solo puede contener letras, espacios, comas y guiones (máximo 60 caracteres).", "Validación", JOptionPane.WARNING_MESSAGE);
+            txtDias.requestFocus();
+            return null;
+        }
+
+        //Ciclo escolar
+        String ciclo = txtCiclo.getText().trim();
+        if (ciclo.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Ingresa el ciclo escolar (ejemplo: Ago-Dic 2026).", "Validación", JOptionPane.WARNING_MESSAGE);
+            txtCiclo.requestFocus();
+            return null;
+        }
+        if (ciclo.length() < 4 || ciclo.length() > 40 || !ciclo.matches("^[a-zA-Z0-9áéíóúÁÉÍÓÚñÑ\\s\\-/]+$")) {
+            JOptionPane.showMessageDialog(this, "El ciclo escolar debe tener entre 4 y 40 caracteres válidos (ejemplo: Ago-Dic 2026).", "Validación", JOptionPane.WARNING_MESSAGE);
+            txtCiclo.requestFocus();
+            return null;
+        }
+
+        //Modalidad
+        Object modalidadObj = cmbModalidad.getSelectedItem();
+        if (modalidadObj == null || modalidadObj.toString().trim().isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Selecciona una modalidad.", "Validación", JOptionPane.WARNING_MESSAGE);
+            cmbModalidad.requestFocus();
+            return null;
+        }
+
+        //Costo
+        String costoTexto = txtCosto.getText().trim();
+        if (costoTexto.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Ingresa el costo de la clase.", "Validación", JOptionPane.WARNING_MESSAGE);
+            txtCosto.requestFocus();
+            return null;
+        }
+        double costo;
+        try {
+            costo = Double.parseDouble(costoTexto);
+            if (Double.isNaN(costo) || Double.isInfinite(costo) || costo < 0) {
+                JOptionPane.showMessageDialog(this, "El costo debe ser un número mayor o igual a 0.", "Validación", JOptionPane.WARNING_MESSAGE);
+                txtCosto.requestFocus();
+                return null;
+            }
+        } catch (NumberFormatException e) {
+            JOptionPane.showMessageDialog(this, "El costo debe ser un número válido (ejemplo: 1500 o 1500.50).", "Validación", JOptionPane.WARNING_MESSAGE);
+            txtCosto.requestFocus();
+            return null;
+        }
+
+        return new Clases(
+            id, listaMaterias.get(idxMateria), listaMaestros.get(idxMaestro),
+            horario, aula, dias, costo, ciclo, modalidadObj.toString().trim());
+        }
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
@@ -341,12 +577,98 @@ public class ClasesJD extends javax.swing.JDialog {
     }// </editor-fold>//GEN-END:initComponents
 
     private void btnEditarClasesActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEditarClasesActionPerformed
-      
+      int row = jTable1.getSelectedRow();
+        if (row < 0) {
+            JOptionPane.showMessageDialog(this, "Selecciona una clase de la tabla para editar.", "Aviso", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        Object valorId = jTable1.getValueAt(row, 0);
+        if (valorId == null) {
+            JOptionPane.showMessageDialog(this, "La fila seleccionada no contiene un registro válido.", "Aviso", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        try {
+            int id = Integer.parseInt(valorId.toString());
+            Clases clase = clasesController.obtenerPorId(id);
+
+            if (clase == null) {
+                JOptionPane.showMessageDialog(this, "No se encontró la clase en la base de datos.", "Error", JOptionPane.ERROR_MESSAGE);
+                cargarTabla();
+                return;
+            }
+
+            claseSeleccionada = clase;
+            btnActualizarClases.setVisible(true);
+            btnCancelarClases.setVisible(true);
+            btnGuardarClases.setVisible(false);
+
+            if (clase.getMateria() != null) {
+                seleccionarMateria(clase.getMateria().getId());
+            } else {
+                cmbMateria.setSelectedIndex(-1);
+            }
+
+            if (clase.getMaestro() != null) {
+                seleccionarMaestro(clase.getMaestro().getId());
+            } else {
+                cmbMaestro.setSelectedIndex(-1);
+            }
+
+            txtHorario.setText(clase.getHorario() != null ? clase.getHorario() : "");
+            txtAula.setText(clase.getNumeroAula() != null ? clase.getNumeroAula() : "");
+            txtDias.setText(clase.getDiasSemana() != null ? clase.getDiasSemana() : "");
+            txtCiclo.setText(clase.getCicloEscolar() != null ? clase.getCicloEscolar() : "");
+            txtCosto.setText(String.valueOf(clase.getCosto()));
+            cmbModalidad.setSelectedItem(clase.getModalidad());
+        } catch (Exception e) {
+            JOptionPane.showMessageDialog(this, "Ocurrió un error al cargar los datos de la clase.", "Error", JOptionPane.ERROR_MESSAGE);
+        }
         
     }//GEN-LAST:event_btnEditarClasesActionPerformed
 
     private void btnEliminarClasesActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEliminarClasesActionPerformed
-    
+    int row = jTable1.getSelectedRow();
+        if (row < 0) {
+            JOptionPane.showMessageDialog(this, "Selecciona una clase de la tabla para eliminar.", "Aviso", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        Object valorId = jTable1.getValueAt(row, 0);
+        if (valorId == null) {
+            JOptionPane.showMessageDialog(this, "La fila seleccionada no contiene un registro válido.", "Aviso", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        int respuesta = JOptionPane.showConfirmDialog(
+            this,
+            "¿Deseas eliminar esta clase?",
+            "Confirmar eliminación",
+            JOptionPane.YES_NO_OPTION,
+            JOptionPane.QUESTION_MESSAGE
+        );
+
+        if (respuesta == JOptionPane.YES_OPTION) {
+            try {
+                int id = Integer.parseInt(valorId.toString());
+                if (clasesController.eliminar(id)) {
+                    JOptionPane.showMessageDialog(this, "Clase eliminada exitosamente.", "Éxito", JOptionPane.INFORMATION_MESSAGE);
+                    cargarTabla();
+                    reiniciar();
+                } else {
+                    JOptionPane.showMessageDialog(
+                        this,
+                        "No se pudo eliminar la clase. Verifica si tiene asistencias o registros asociados.",
+                        "Error",
+                        JOptionPane.ERROR_MESSAGE
+                    );
+                }
+            } catch (Exception e) {
+                logger.log(java.util.logging.Level.SEVERE, "Error al eliminar clase", e);
+                JOptionPane.showMessageDialog(this, "Ocurrió un error inesperado al eliminar la clase.", "Error", JOptionPane.ERROR_MESSAGE);
+            }
+        }
     }//GEN-LAST:event_btnEliminarClasesActionPerformed
 
     private void cmbMaestroActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cmbMaestroActionPerformed
@@ -354,15 +676,54 @@ public class ClasesJD extends javax.swing.JDialog {
     }//GEN-LAST:event_cmbMaestroActionPerformed
 
     private void btnActualizarClasesActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnActualizarClasesActionPerformed
-       
+       if (claseSeleccionada == null || claseSeleccionada.getId() <= 0) {
+            JOptionPane.showMessageDialog(this, "Primero selecciona una clase con el botón Editar.", "Aviso", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        Clases claseActualizada = validarYConstruirClase(claseSeleccionada.getId());
+        if (claseActualizada == null) {
+            return;
+        }
+
+        try {
+            if (clasesController.actualizar(claseActualizada)) {
+                JOptionPane.showMessageDialog(this, "Clase actualizada exitosamente.", "Éxito", JOptionPane.INFORMATION_MESSAGE);
+                cargarTabla();
+                reiniciar();
+            } else {
+                JOptionPane.showMessageDialog(this, "No se pudo actualizar la clase. Intenta nuevamente.", "Error", JOptionPane.ERROR_MESSAGE);
+            }
+        } catch (Exception e) {
+            logger.log(java.util.logging.Level.SEVERE, "Error al actualizar clase", e);
+            JOptionPane.showMessageDialog(this, "Ocurrió un error inesperado al actualizar la clase.", "Error", JOptionPane.ERROR_MESSAGE);
+        }
     }//GEN-LAST:event_btnActualizarClasesActionPerformed
 
     private void btnCancelarClasesActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCancelarClasesActionPerformed
         // TODO add your handling code here:
+        reiniciar();
     }//GEN-LAST:event_btnCancelarClasesActionPerformed
 
     private void btnGuardarClasesActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnGuardarClasesActionPerformed
         // TODO add your handling code here:
+        Clases nueva = validarYConstruirClase(0);
+        if (nueva == null) {
+            return;
+        }
+
+        try {
+            if (clasesController.insertar(nueva)) {
+                JOptionPane.showMessageDialog(this, "Clase guardada exitosamente.", "Éxito", JOptionPane.INFORMATION_MESSAGE);
+                cargarTabla();
+                reiniciar();
+            } else {
+                JOptionPane.showMessageDialog(this, "No se pudo guardar la clase en la base de datos.", "Error", JOptionPane.ERROR_MESSAGE);
+            }
+        } catch (Exception e) {
+            logger.log(java.util.logging.Level.SEVERE, "Error al guardar clase", e);
+            JOptionPane.showMessageDialog(this, "Ocurrió un error inesperado al guardar la clase.", "Error", JOptionPane.ERROR_MESSAGE);
+        }
     }//GEN-LAST:event_btnGuardarClasesActionPerformed
 
     private void txtDiasActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtDiasActionPerformed
