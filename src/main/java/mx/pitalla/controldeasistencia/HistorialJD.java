@@ -4,6 +4,28 @@
  */
 package mx.pitalla.controldeasistencia;
 
+import java.sql.Connection;
+import java.sql.SQLException;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
+import java.util.ArrayList;
+import java.util.List;
+import javax.swing.JFormattedTextField;
+import javax.swing.JOptionPane;
+import javax.swing.table.DefaultTableModel;
+import javax.swing.text.DefaultFormatterFactory;
+import javax.swing.text.MaskFormatter;
+import mx.pitalla.controldeasistencia.controllers.AlumnoController;
+import mx.pitalla.controldeasistencia.controllers.CarreraController;
+import mx.pitalla.controldeasistencia.controllers.MateriaController;
+import mx.pitalla.controldeasistencia.entities.Alumno;
+import mx.pitalla.controldeasistencia.entities.Carrera;
+import mx.pitalla.controldeasistencia.entities.Materia;
+import mx.pitalla.controldeasistencia.models.ConexionDB;
+import org.apache.commons.dbutils.QueryRunner;
+import org.apache.commons.dbutils.handlers.ArrayListHandler;
+
 /**
  *
  * @author eduardopadilla
@@ -18,8 +40,175 @@ public class HistorialJD extends javax.swing.JDialog {
     public HistorialJD(java.awt.Frame parent, boolean modal) {
         super(parent, modal);
         initComponents();
+        configurarVentana();
+        buscar(false); // al abrir amos a mostrar todo el historial
+    }
+ private static final DateTimeFormatter FORMATO_FECHA = DateTimeFormatter.ofPattern("dd/MM/uuuu");
+    private static final String[] ESTADOS = {"Todos", "Presente", "Retardo", "Falta", "Justificada"};
+
+    // Controladores
+    private final QueryRunner runner = new QueryRunner();
+    private final AlumnoController alumnosController = new AlumnoController();
+
+    // Campos con nombres
+    private javax.swing.JTextField tfIdAlumno;
+    private JFormattedTextField tfDesde;
+    private JFormattedTextField tfHasta;
+
+    private void configurarVentana() {
+        tfIdAlumno = jTextField1;
+        tfDesde = jFormattedTextField1;
+        tfHasta = jFormattedTextField2;
+
+        // Fechas con máscara 
+        try {
+            tfDesde.setFormatterFactory(new DefaultFormatterFactory(crearMascaraFecha()));
+            tfHasta.setFormatterFactory(new DefaultFormatterFactory(crearMascaraFecha()));
+        } catch (java.text.ParseException ex) {
+            logger.log(java.util.logging.Level.SEVERE, null, ex);
+        }
+        tfDesde.setToolTipText("Desde (dd/mm/aaaa)");
+        tfHasta.setToolTipText("Hasta (dd/mm/aaaa)");
+
+        jComboBox1.setModel(new javax.swing.DefaultComboBoxModel<>(ESTADOS));
+
+        jButton1.addActionListener(e -> buscar(true));
+        jButton2.addActionListener(e -> reiniciar());
+        jButton3.addActionListener(e -> dispose());
     }
 
+    private MaskFormatter crearMascaraFecha() throws java.text.ParseException {
+        MaskFormatter mask = new MaskFormatter("##/##/####");
+        mask.setPlaceholderCharacter('_');
+        return mask;
+    }
+
+    // Convierte el texto del campo en fecha; null si está vacío; lanza excepción si es inválida
+    private LocalDate leerFecha(JFormattedTextField campo, String nombre) {
+        String texto = campo.getText().replace("_", "").replace("/", "").trim();
+        if (texto.isEmpty()) {
+            return null;
+        }
+        try {
+            return LocalDate.parse(campo.getText(), FORMATO_FECHA);
+        } catch (DateTimeParseException e) {
+            throw new IllegalArgumentException("La fecha \"" + nombre + "\" no es válida (usa dd/mm/aaaa)");
+        }
+    }
+
+    private void buscar(boolean avisarSinResultados) {
+        try {
+            LocalDate desde = leerFecha(tfDesde, "desde");
+            LocalDate hasta = leerFecha(tfHasta, "hasta");
+
+            if (desde != null && hasta != null && desde.isAfter(hasta)) {
+                JOptionPane.showMessageDialog(this,
+                    "La fecha inicial no puede ser posterior a la final");
+                return;
+            }
+
+            Integer alumnoId = null;
+            String textoId = tfIdAlumno.getText().trim();
+            if (!textoId.isEmpty()) {
+                try {
+                    alumnoId = Integer.parseInt(textoId);
+                } catch (NumberFormatException e) {
+                    JOptionPane.showMessageDialog(this, "El ID del alumno debe ser un número");
+                    return;
+                }
+                Alumno alumno = alumnosController.obtenerPorId(alumnoId);
+                if (alumno == null) {
+                    JOptionPane.showMessageDialog(this, "No existe un alumno con ese ID");
+                    return;
+                }
+            }
+
+            String estado = (String) jComboBox1.getSelectedItem();
+            if (estado == null || estado.equals("Todos")) {
+                estado = null;
+            }
+
+            List<Object[]> filas = consultarHistorial(alumnoId, desde, hasta, estado);
+
+            if (filas == null) {
+                JOptionPane.showMessageDialog(this,
+                    "No se pudo consultar el historial. Revisa la conexión a la base de datos");
+                return;
+            }
+
+            llenarTabla(filas);
+
+            if (filas.isEmpty() && avisarSinResultados) {
+                JOptionPane.showMessageDialog(this,
+                    "No se encontraron registros con esos filtros");
+            }
+        } catch (IllegalArgumentException e) {
+            JOptionPane.showMessageDialog(this, e.getMessage());
+        }
+    }
+
+    // Consulta directa a la BD. Todos los filtros son opcionales. Regresa null si hay error.
+    private List<Object[]> consultarHistorial(Integer alumnoId, LocalDate desde, LocalDate hasta, String estado) {
+        StringBuilder sql = new StringBuilder(
+            "SELECT ast.id, a.nombre, ast.fecha, ast.hora_entrada, "
+          + "ast.hora_salida, ast.estado, ast.observaciones "
+          + "FROM asistencias ast "
+          + "INNER JOIN alumnos a ON a.id = ast.alumno_id "
+          + "WHERE 1=1 ");
+        List<Object> params = new ArrayList<>();
+
+        if (alumnoId != null) {
+            sql.append("AND ast.alumno_id = ? ");
+            params.add(alumnoId);
+        }
+        if (desde != null) {
+            sql.append("AND ast.fecha >= ? ");
+            params.add(java.sql.Date.valueOf(desde));
+        }
+        if (hasta != null) {
+            sql.append("AND ast.fecha <= ? ");
+            params.add(java.sql.Date.valueOf(hasta));
+        }
+        if (estado != null) {
+            sql.append("AND ast.estado = ? ");
+            params.add(estado);
+        }
+        sql.append("ORDER BY ast.fecha DESC, ast.hora_entrada DESC");
+
+        try (Connection con = ConexionDB.getConnection()) {
+            return runner.query(con, sql.toString(), new ArrayListHandler(), params.toArray());
+        } catch (SQLException e) {
+            System.err.println("Error al consultar el historial: " + e.getMessage());
+            return null;
+        }
+    }
+
+    // Llena jTable1 con las filas obtenidas (tabla de solo lectura)
+    private void llenarTabla(List<Object[]> filas) {
+        DefaultTableModel datos = new DefaultTableModel(
+            new String[]{"ID", "Alumno", "Fecha", "Hora de Entrada", "Hora de Salida", "Estado", "Observaciones"}, 0) {
+            @Override
+            public boolean isCellEditable(int row, int column) {
+                return false;
+            }
+        };
+        for (Object[] fila : filas) {
+            Object[] visible = new Object[fila.length];
+            for (int i = 0; i < fila.length; i++) {
+                visible[i] = (fila[i] == null) ? "" : fila[i];
+            }
+            datos.addRow(visible);
+        }
+        jTable1.setModel(datos);
+    }
+
+    public void reiniciar() {
+        tfIdAlumno.setText("");
+        tfDesde.setValue(null);
+        tfHasta.setValue(null);
+        jComboBox1.setSelectedIndex(0);
+        buscar(false);
+    }
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
